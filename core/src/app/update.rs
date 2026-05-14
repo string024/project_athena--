@@ -1,0 +1,230 @@
+use crate::app::{App, AppScreen};
+use crate::app::state::{DashboardState, WidgetState, widget_for_question};
+use crate::engine::session::Session;
+use crate::engine::selector;
+use crate::input::keybindings::{key_to_action, Action};
+use crate::model::*;
+use crate::store::profile;
+use crossterm::event::{KeyCode, KeyEvent};
+
+pub fn handle_key(app: &mut App, key: KeyEvent) {
+    let action = key_to_action(key.code, key.modifiers);
+
+    match &app.screen {
+        AppScreen::MainMenu => handle_menu_key(app, action),
+        AppScreen::Dashboard => handle_dashboard_key(app, action),
+        AppScreen::Playing => handle_playing_key(app, action, key),
+        AppScreen::Reveal(_) => handle_reveal_key(app, action),
+        AppScreen::Summary(_) => handle_summary_key(app, action),
+        AppScreen::Stats => handle_stats_key(app, action),
+    }
+}
+
+fn handle_menu_key(app: &mut App, action: Action) {
+    match action {
+        Action::Up => app.menu_state.previous(),
+        Action::Down => app.menu_state.next(),
+        Action::Enter => {
+            match app.menu_state.selected {
+                0 => { // Quick Play
+                    app.dashboard_state = DashboardState::new(app.bank.available_languages());
+                    app.screen = AppScreen::Dashboard;
+                }
+                1 => { // Stats
+                    app.screen = AppScreen::Stats;
+                }
+                2 => {} // Settings
+                3 => app.should_quit = true, // Quit
+                _ => {}
+            }
+        }
+        Action::Quit => app.should_quit = true,
+        _ => {}
+    }
+}
+
+fn handle_dashboard_key(app: &mut App, action: Action) {
+    match action {
+        Action::Up => app.dashboard_state.previous(),
+        Action::Down => app.dashboard_state.next(),
+        Action::Enter => {
+            if let Some(lang) = app.dashboard_state.selected_language().cloned() {
+                start_session(app, lang);
+            }
+        }
+        Action::Escape | Action::Quit => {
+            app.screen = AppScreen::MainMenu;
+        }
+        _ => {}
+    }
+}
+
+fn start_session(app: &mut App, language: String) {
+    let seen: Vec<String> = app.profile.languages
+        .get(&language)
+        .map(|l| l.topics.values().flat_map(|t| t.seen.clone()).collect())
+        .unwrap_or_default();
+
+    let count = app.config.session.default_length;
+    let questions = selector::select_questions(&app.bank, &language, None, count, &seen);
+
+    if questions.is_empty() {
+        return; // No questions available
+    }
+
+    let session = Session::new(language, None, questions);
+    if let Some(q) = session.current_question() {
+        app.widget_state = Some(widget_for_question(q));
+    }
+    app.session = Some(session);
+    app.screen = AppScreen::Playing;
+}
+
+fn handle_playing_key(app: &mut App, action: Action, key: KeyEvent) {
+    let submitted = match &mut app.widget_state {
+        Some(WidgetState::Mcq(state)) => {
+            match key.code {
+                KeyCode::Char(c) if c >= '1' && c <= '4' => {
+                    state.select((c as u8 - b'1') as usize);
+                    true
+                }
+                KeyCode::Char(c) if c >= 'a' && c <= 'd' => {
+                    state.select((c as u8 - b'a') as usize);
+                    true
+                }
+                _ => false,
+            }
+        }
+        Some(WidgetState::TextInput(state)) => {
+            match key.code {
+                KeyCode::Esc => { false }
+                KeyCode::Enter => { state.submit(); true }
+                KeyCode::Backspace => { state.backspace(); false }
+                KeyCode::Left => { state.move_left(); false }
+                KeyCode::Right => { state.move_right(); false }
+                KeyCode::Char(c) => { state.insert(c); false }
+                _ => false,
+            }
+        }
+        Some(WidgetState::CodeEditor(state)) => {
+            match key.code {
+                KeyCode::Esc => { false }
+                KeyCode::Enter => {
+                    if key.modifiers.contains(crossterm::event::KeyModifiers::SHIFT) {
+                        state.new_line();
+                        false
+                    } else {
+                        state.submit();
+                        true
+                    }
+                }
+                KeyCode::Tab => { state.tab(); false }
+                KeyCode::Backspace => { state.backspace(); false }
+                KeyCode::Left => { state.move_left(); false }
+                KeyCode::Right => { state.move_right(); false }
+                KeyCode::Char(c) => { state.insert(c); false }
+                _ => false,
+            }
+        }
+        Some(WidgetState::BugSpotter(state)) => {
+            match action {
+                Action::Up => { state.move_up(); false }
+                Action::Down => { state.move_down(); false }
+                Action::Mark => { state.toggle_mark(); false }
+                Action::Enter => { state.submit(); true }
+                _ => false,
+            }
+        }
+        Some(WidgetState::Ordering(state)) => {
+            match action {
+                Action::Up => { state.move_up(); false }
+                Action::Down => { state.move_down(); false }
+                Action::ShiftUp => { state.shift_up(); false }
+                Action::ShiftDown => { state.shift_down(); false }
+                Action::Enter => { state.submit(); true }
+                _ => false,
+            }
+        }
+        _ => false,
+    };
+
+    if action == Action::Hint {
+        if let Some(session) = &mut app.session {
+            session.use_hint();
+        }
+        return;
+    }
+
+    if action == Action::Escape {
+        if let Some(session) = app.session.take() {
+            session.apply_to_profile(&mut app.profile);
+            let _ = profile::save_profile(&app.profile);
+        }
+        app.widget_state = None;
+        app.screen = AppScreen::MainMenu;
+        return;
+    }
+
+    if submitted {
+        if let Some(session) = &mut app.session {
+            let submission = match &app.widget_state {
+                Some(WidgetState::Mcq(s)) => {
+                    s.selected.map(Submission::SelectedIndex)
+                }
+                Some(WidgetState::TextInput(s)) => {
+                    Some(if session.current_question().map(|q| &q.challenge_type) == Some(&ChallengeType::Output) {
+                        Submission::TypedText(s.value().to_string())
+                    } else {
+                        Submission::TypedText(s.value().to_string())
+                    })
+                }
+                Some(WidgetState::CodeEditor(s)) => {
+                    Some(Submission::TypedCode(s.value()))
+                }
+                Some(WidgetState::BugSpotter(s)) => {
+                    Some(Submission::MarkedLines(s.marked_lines()))
+                }
+                Some(WidgetState::Ordering(s)) => {
+                    Some(Submission::LineOrder(s.current_order()))
+                }
+                _ => None,
+            };
+
+            if let Some(sub) = submission {
+                let result = session.submit_answer(sub);
+                app.screen = AppScreen::Reveal(result);
+                app.widget_state = None;
+            }
+        }
+    }
+}
+
+fn handle_reveal_key(app: &mut App, action: Action) {
+    if action == Action::Enter {
+        if let Some(session) = &mut app.session {
+            session.advance();
+            if session.is_finished() {
+                let summary = session.summary();
+                session.apply_to_profile(&mut app.profile);
+                let _ = profile::save_profile(&app.profile);
+                app.session = None;
+                app.screen = AppScreen::Summary(summary);
+            } else if let Some(q) = session.current_question() {
+                app.widget_state = Some(widget_for_question(q));
+                app.screen = AppScreen::Playing;
+            }
+        }
+    }
+}
+
+fn handle_summary_key(app: &mut App, action: Action) {
+    if action == Action::Enter || action == Action::Escape {
+        app.screen = AppScreen::MainMenu;
+    }
+}
+
+fn handle_stats_key(app: &mut App, action: Action) {
+    if action == Action::Escape {
+        app.screen = AppScreen::MainMenu;
+    }
+}

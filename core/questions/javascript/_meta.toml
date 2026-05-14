@@ -1,0 +1,19 @@
+schema_version = 1
+
+[language]
+id = "javascript"
+name = "JavaScript"
+icon = "⚡"
+description = "The language of the web"
+topic_order = [
+  "closures",
+  "prototypes",
+  "event_loop",
+  "async_await",
+  "es6_features",
+  "hoisting",
+  "type_coercion",
+  "dom_concepts",
+  "modules",
+  "typescript_basics",
+]

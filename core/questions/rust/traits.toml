@@ -1,0 +1,42 @@
+schema_version = 1
+
+[[questions]]
+id         = "rs-traits-001"
+language   = "rust"
+topic      = "traits"
+difficulty = 1
+type       = "mcq"
+question   = "What keyword is used to define a trait in Rust?"
+options    = ["trait", "interface", "class", "impl"]
+answer     = 0
+hint       = "It's a Rust-specific keyword."
+explanation = "Rust uses the 'trait' keyword to define shared behavior, similar to interfaces in other languages."
+tags       = ["trait", "syntax"]
+
+[[questions]]
+id         = "rs-traits-002"
+language   = "rust"
+topic      = "traits"
+difficulty = 2
+type       = "fill_blank"
+question   = "Complete the trait bound syntax."
+code       = "fn print_it<T: _____>(item: T) {"
+answer     = "Display"
+case_sensitive = true
+accepted_aliases = ["std::fmt::Display"]
+hint       = "Which trait allows formatting with {}?"
+explanation = "The Display trait enables formatting with {} in println! and format! macros."
+tags       = ["display", "trait_bounds"]
+
+[[questions]]
+id         = "rs-traits-003"
+language   = "rust"
+topic      = "traits"
+difficulty = 1
+type       = "mcq"
+question   = "What does #[derive(Debug)] do?"
+options    = ["Auto-implements the Debug trait for the type", "Creates a debug build", "Enables debug logging", "Adds breakpoints"]
+answer     = 0
+hint       = "derive is for automatic trait implementation."
+explanation = "#[derive(Debug)] automatically generates an implementation of the Debug trait, allowing the type to be printed with {:?}."
+tags       = ["derive", "debug"]

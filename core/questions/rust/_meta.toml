@@ -1,0 +1,19 @@
+schema_version = 1
+
+[language]
+id = "rust"
+name = "Rust"
+icon = "🦀"
+description = "Systems programming with safety guarantees"
+topic_order = [
+  "ownership",
+  "lifetimes",
+  "traits",
+  "error_handling",
+  "iterators_closures",
+  "concurrency",
+  "macros",
+  "pattern_matching",
+  "smart_pointers",
+  "cargo_modules",
+]

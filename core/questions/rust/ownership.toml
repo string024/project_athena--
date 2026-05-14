@@ -1,0 +1,102 @@
+schema_version = 1
+
+[[questions]]
+id         = "rs-ownership-001"
+language   = "rust"
+topic      = "ownership"
+difficulty = 1
+type       = "mcq"
+question   = "What happens when you assign s1 to s2 for a String type?"
+code       = """
+let s1 = String::from("hello");
+let s2 = s1;
+println!("{}", s1);
+"""
+options    = ["Compile error — s1 has been moved", "Runtime panic", "Prints 'hello'", "Undefined behaviour"]
+answer     = 0
+hint       = "Think about what assignment means for heap-allocated types in Rust."
+explanation = "Rust's ownership model means assigning s1 to s2 moves the value. s1 is no longer valid, so the compiler rejects the println! call. Use .clone() or a reference (&s1) to keep both valid."
+tags       = ["move", "ownership", "compiler"]
+
+[[questions]]
+id         = "rs-ownership-002"
+language   = "rust"
+topic      = "ownership"
+difficulty = 1
+type       = "fill_blank"
+question   = "What method creates a deep copy of a String?"
+code       = "let s2 = s1._____();"
+answer     = "clone"
+case_sensitive = true
+accepted_aliases = []
+hint       = "This method performs a deep copy."
+explanation = ".clone() creates a deep copy, allocating new heap memory for the data."
+tags       = ["clone", "ownership"]
+
+[[questions]]
+id         = "rs-ownership-003"
+language   = "rust"
+topic      = "ownership"
+difficulty = 2
+type       = "output"
+question   = "What does this program print?"
+code       = """
+let x = 5;
+let y = x;
+println!("{}", x + y);
+"""
+answer     = "10"
+hint       = "Integers implement the Copy trait."
+explanation = "Integers are stored on the stack and implement Copy, so x is NOT moved — it's copied. Both x and y are valid and equal 5, so x + y = 10."
+tags       = ["copy", "ownership", "stack"]
+
+[[questions]]
+id         = "rs-ownership-004"
+language   = "rust"
+topic      = "ownership"
+difficulty = 2
+type       = "bug_spot"
+question   = "Find the line(s) with ownership errors."
+code       = """
+fn main() {
+    let s = String::from("hello");
+    takes_ownership(s);
+    println!("{}", s);
+}
+
+fn takes_ownership(s: String) {
+    println!("{}", s);
+}
+"""
+answer     = [4]
+hint       = "After passing s to a function, what happens to s?"
+explanation = "Line 4 tries to use s after it was moved into takes_ownership() on line 3. After the move, s is no longer valid."
+tags       = ["move", "function", "ownership"]
+
+[[questions]]
+id         = "rs-ownership-005"
+language   = "rust"
+topic      = "ownership"
+difficulty = 1
+type       = "mcq"
+question   = "Which types implement the Copy trait by default?"
+options    = ["i32, f64, bool, char", "String, Vec, HashMap", "All types in Rust", "Only user-defined types"]
+answer     = 0
+hint       = "Copy types are stored entirely on the stack."
+explanation = "Simple scalar types like integers, floats, booleans, and characters implement Copy. Heap-allocated types like String and Vec do not."
+tags       = ["copy", "traits"]
+
+[[questions]]
+id         = "rs-ownership-006"
+language   = "rust"
+topic      = "ownership"
+difficulty = 2
+type       = "fill_blank"
+question   = "Fill in the blank to borrow s without taking ownership."
+code       = "fn calculate_length(s: _____String) -> usize {"
+answer     = "&"
+case_sensitive = true
+accepted_aliases = ["& "]
+hint       = "Use a reference to borrow."
+explanation = "The & symbol creates a reference, allowing the function to use the value without taking ownership. This is called borrowing."
+tags       = ["borrowing", "references"]

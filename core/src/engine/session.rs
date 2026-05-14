@@ -1,0 +1,151 @@
+use crate::model::{Question, Submission, AnswerResult, PlayerProfile};
+use crate::engine::evaluator;
+use crate::engine::scorer::Scorer;
+use std::time::Instant;
+
+/// A single answered question record.
+#[derive(Debug, Clone)]
+pub struct AnsweredQuestion {
+    pub question: Question,
+    pub result: AnswerResult,
+    pub time_taken_secs: f64,
+}
+
+/// An active game session.
+pub struct Session {
+    pub language: String,
+    pub topic: Option<String>,
+    pub questions: Vec<Question>,
+    pub current_index: usize,
+    pub answers: Vec<AnsweredQuestion>,
+    pub scorer: Scorer,
+    pub question_start: Instant,
+    pub session_start: Instant,
+    pub used_hint: bool,
+}
+
+/// Summary of a completed session.
+#[derive(Debug, Clone)]
+pub struct SessionSummary {
+    pub language: String,
+    pub topic: Option<String>,
+    pub total_questions: usize,
+    pub correct_count: usize,
+    pub total_xp: i64,
+    pub accuracy: f64,
+    pub total_time_secs: f64,
+    pub answers: Vec<AnsweredQuestion>,
+}
+
+impl Session {
+    pub fn new(language: String, topic: Option<String>, questions: Vec<Question>) -> Self {
+        let now = Instant::now();
+        Self {
+            language,
+            topic,
+            questions,
+            current_index: 0,
+            answers: Vec::new(),
+            scorer: Scorer::new(),
+            question_start: now,
+            session_start: now,
+            used_hint: false,
+        }
+    }
+
+    pub fn current_question(&self) -> Option<&Question> {
+        self.questions.get(self.current_index)
+    }
+
+    pub fn is_finished(&self) -> bool {
+        self.current_index >= self.questions.len()
+    }
+
+    pub fn total_questions(&self) -> usize {
+        self.questions.len()
+    }
+
+    pub fn use_hint(&mut self) {
+        self.used_hint = true;
+    }
+
+    /// Submit an answer for the current question.
+    pub fn submit_answer(&mut self, submission: Submission) -> AnswerResult {
+        let time_taken = self.question_start.elapsed().as_secs_f64();
+        let question = self.questions[self.current_index].clone();
+
+        let (correct, canonical) = evaluator::evaluate(&question, &submission);
+        let score_event = self.scorer.score(correct, self.used_hint, time_taken);
+
+        let result = AnswerResult {
+            correct,
+            canonical_answer: canonical,
+            explanation: question.explanation.clone(),
+            xp_earned: score_event.xp_earned,
+        };
+
+        self.answers.push(AnsweredQuestion {
+            question,
+            result: result.clone(),
+            time_taken_secs: time_taken,
+        });
+
+        result
+    }
+
+    /// Move to the next question.
+    pub fn advance(&mut self) {
+        self.current_index += 1;
+        self.question_start = Instant::now();
+        self.used_hint = false;
+    }
+
+    /// Generate a summary of the completed session.
+    pub fn summary(&self) -> SessionSummary {
+        let correct_count = self.answers.iter().filter(|a| a.result.correct).count();
+        let total = self.answers.len();
+        SessionSummary {
+            language: self.language.clone(),
+            topic: self.topic.clone(),
+            total_questions: total,
+            correct_count,
+            total_xp: self.scorer.session_xp,
+            accuracy: if total > 0 { correct_count as f64 / total as f64 * 100.0 } else { 0.0 },
+            total_time_secs: self.session_start.elapsed().as_secs_f64(),
+            answers: self.answers.clone(),
+        }
+    }
+
+    /// Apply session results to the player profile.
+    pub fn apply_to_profile(&self, profile: &mut PlayerProfile) {
+        let summary = self.summary();
+        profile.total_xp += summary.total_xp.max(0) as u64;
+        profile.total_questions_answered += summary.total_questions as u64;
+        profile.total_correct += summary.correct_count as u64;
+
+        // Update language progress
+        profile.ensure_language(&self.language);
+        let lang = profile.languages.get_mut(&self.language).unwrap();
+        lang.xp += summary.total_xp.max(0) as u64;
+        lang.level = (lang.xp / 1000) as u32;
+
+        // Update per-topic progress
+        for answered in &self.answers {
+            profile.ensure_topic(&self.language, &answered.question.topic);
+            let topic = profile.languages.get_mut(&self.language).unwrap()
+                .topics.get_mut(&answered.question.topic).unwrap();
+
+            if !topic.seen.contains(&answered.question.id) {
+                topic.seen.push(answered.question.id.clone());
+            }
+            if !answered.result.correct && !topic.wrong.contains(&answered.question.id) {
+                topic.wrong.push(answered.question.id.clone());
+            } else if answered.result.correct {
+                topic.wrong.retain(|id| id != &answered.question.id);
+            }
+        }
+
+        // Update last played date
+        profile.last_played = chrono::Local::now().format("%Y-%m-%d").to_string();
+    }
+}

@@ -1,0 +1,113 @@
+schema_version = 1
+
+[[questions]]
+id         = "js-closures-001"
+language   = "javascript"
+topic      = "closures"
+difficulty = 1
+type       = "mcq"
+question   = "What is a closure in JavaScript?"
+options    = ["A function that retains access to its outer scope's variables", "A way to close a browser window", "A method to end a loop", "A type of error handler"]
+answer     = 0
+hint       = "It's about functions and scope."
+explanation = "A closure is a function bundled with its lexical environment — it remembers variables from its outer scope even after that scope has returned."
+tags       = ["closure", "scope"]
+
+[[questions]]
+id         = "js-closures-002"
+language   = "javascript"
+topic      = "closures"
+difficulty = 2
+type       = "output"
+question   = "What does this code print?"
+code       = """
+function makeCounter() {
+  let count = 0;
+  return function() {
+    count++;
+    return count;
+  };
+}
+const counter = makeCounter();
+console.log(counter());
+console.log(counter());
+"""
+answer     = "1\n2"
+accepted_aliases = ["1 2"]
+hint       = "The inner function remembers count."
+explanation = "The returned function closes over 'count'. Each call increments the same count variable: first call returns 1, second returns 2."
+tags       = ["closure", "counter"]
+
+[[questions]]
+id         = "js-hoisting-001"
+language   = "javascript"
+topic      = "hoisting"
+difficulty = 1
+type       = "output"
+question   = "What is logged?"
+code       = """
+console.log(typeof x);
+var x = 5;
+"""
+answer     = "undefined"
+hint       = "var declarations are hoisted but not initializations."
+explanation = "var x is hoisted to the top, but the assignment x = 5 is not. So typeof x is 'undefined' (the variable exists but has no value yet)."
+tags       = ["hoisting", "var"]
+
+[[questions]]
+id         = "js-hoisting-002"
+language   = "javascript"
+topic      = "hoisting"
+difficulty = 2
+type       = "mcq"
+question   = "What happens when you access a let variable before its declaration?"
+options    = ["ReferenceError (temporal dead zone)", "Returns undefined", "Returns null", "Returns 0"]
+answer     = 0
+hint       = "let and const behave differently from var."
+explanation = "let and const declarations are hoisted but not initialized. Accessing them before the declaration line causes a ReferenceError due to the Temporal Dead Zone (TDZ)."
+tags       = ["hoisting", "let", "tdz"]
+
+[[questions]]
+id         = "js-coercion-001"
+language   = "javascript"
+topic      = "type_coercion"
+difficulty = 2
+type       = "output"
+question   = "What is the result?"
+code       = """
+console.log('5' + 3);
+console.log('5' - 3);
+"""
+answer     = "53\n2"
+accepted_aliases = ["53 2"]
+hint       = "+ concatenates strings, - converts to number."
+explanation = "The + operator with a string triggers string concatenation ('5' + 3 = '53'). The - operator converts both operands to numbers ('5' - 3 = 2)."
+tags       = ["coercion", "operators"]
+
+[[questions]]
+id         = "js-es6-001"
+language   = "javascript"
+topic      = "es6_features"
+difficulty = 1
+type       = "fill_blank"
+question   = "Complete the destructuring assignment."
+code       = "const { name, age } = _____;"
+answer     = "person"
+case_sensitive = true
+accepted_aliases = ["obj", "user", "data"]
+hint       = "What object are we destructuring from?"
+explanation = "Object destructuring extracts properties from an object into individual variables. The right side is the source object."
+tags       = ["destructuring", "es6"]
+
+[[questions]]
+id         = "js-async-001"
+language   = "javascript"
+topic      = "async_await"
+difficulty = 2
+type       = "mcq"
+question   = "What does the 'await' keyword do?"
+options    = ["Pauses execution until a Promise resolves", "Creates a new thread", "Blocks the entire event loop", "Terminates the function"]
+answer     = 0
+hint       = "It works with Promises."
+explanation = "await pauses the async function execution until the Promise resolves, then returns the resolved value. It does NOT block the event loop — other code can still run."
+tags       = ["async", "await", "promise"]

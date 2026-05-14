@@ -1,0 +1,19 @@
+schema_version = 1
+
+[language]
+id = "cpp"
+name = "C++"
+icon = "⚙️"
+description = "High-performance systems programming"
+topic_order = [
+  "pointers",
+  "raii",
+  "templates",
+  "stl_containers",
+  "move_semantics",
+  "const_correctness",
+  "inheritance",
+  "auto_deduction",
+  "undefined_behavior",
+  "compilation_model",
+]

@@ -1,0 +1,116 @@
+schema_version = 1
+
+[[questions]]
+id         = "py-comprehensions-001"
+language   = "python"
+topic      = "comprehensions"
+difficulty = 1
+type       = "output"
+question   = "What does this list comprehension produce?"
+code       = """
+result = [x**2 for x in range(5)]
+print(result)
+"""
+answer     = "[0, 1, 4, 9, 16]"
+hint       = "range(5) gives 0, 1, 2, 3, 4."
+explanation = "The list comprehension squares each value from 0 to 4, producing [0, 1, 4, 9, 16]."
+tags       = ["list_comprehension", "range"]
+
+[[questions]]
+id         = "py-comprehensions-002"
+language   = "python"
+topic      = "comprehensions"
+difficulty = 2
+type       = "output"
+question   = "What is the output?"
+code       = """
+nums = [1, 2, 3, 4, 5]
+evens = [x for x in nums if x % 2 == 0]
+print(evens)
+"""
+answer     = "[2, 4]"
+hint       = "The condition filters for even numbers."
+explanation = "The comprehension filters nums, keeping only values where x % 2 == 0."
+tags       = ["list_comprehension", "filter"]
+
+[[questions]]
+id         = "py-comprehensions-003"
+language   = "python"
+topic      = "comprehensions"
+difficulty = 1
+type       = "mcq"
+question   = "Which creates a dictionary comprehension?"
+options    = ["{k: v for k, v in pairs}", "[k: v for k, v in pairs]", "(k: v for k, v in pairs)", "dict(k, v for k, v in pairs)"]
+answer     = 0
+hint       = "Dictionaries use curly braces."
+explanation = "Dictionary comprehensions use {key: value for ...} syntax with curly braces and a colon between key and value."
+tags       = ["dict_comprehension"]
+
+[[questions]]
+id         = "py-comprehensions-004"
+language   = "python"
+topic      = "comprehensions"
+difficulty = 2
+type       = "fill_blank"
+question   = "Complete the set comprehension."
+code       = "unique_lengths = _____(len(word) for word in words)"
+answer     = "set"
+case_sensitive = true
+accepted_aliases = []
+hint       = "Which built-in creates a set?"
+explanation = "set() with a generator expression creates a set of unique values. Alternatively, you could use {len(word) for word in words}."
+tags       = ["set_comprehension"]
+
+[[questions]]
+id         = "py-decorators-001"
+language   = "python"
+topic      = "decorators"
+difficulty = 1
+type       = "mcq"
+question   = "What symbol is used to apply a decorator in Python?"
+options    = ["@", "#", "$", "!"]
+answer     = 0
+hint       = "It's placed above the function definition."
+explanation = "The @ symbol is used to apply decorators. @decorator above a function is syntactic sugar for func = decorator(func)."
+tags       = ["decorator", "syntax"]
+
+[[questions]]
+id         = "py-decorators-002"
+language   = "python"
+topic      = "decorators"
+difficulty = 2
+type       = "output"
+question   = "What does this print?"
+code       = """
+def double(func):
+    def wrapper():
+        return func() * 2
+    return wrapper
+
+@double
+def five():
+    return 5
+
+print(five())
+"""
+answer     = "10"
+hint       = "The decorator multiplies the result by 2."
+explanation = "The @double decorator wraps five(), so calling five() actually calls wrapper(), which returns five() * 2 = 5 * 2 = 10."
+tags       = ["decorator", "wrapper"]
+
+[[questions]]
+id         = "py-dynamic-001"
+language   = "python"
+topic      = "dynamic_typing"
+difficulty = 1
+type       = "output"
+question   = "What is the output?"
+code       = """
+x = 10
+x = "hello"
+print(type(x).__name__)
+"""
+answer     = "str"
+hint       = "Variables can be reassigned to different types."
+explanation = "Python is dynamically typed — x is first an int, then rebound to a str. type(x).__name__ gives 'str'."
+tags       = ["dynamic_typing", "type"]

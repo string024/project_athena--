@@ -1,0 +1,19 @@
+schema_version = 1
+
+[language]
+id = "python"
+name = "Python"
+icon = "🐍"
+description = "Dynamic, versatile, and beginner-friendly"
+topic_order = [
+  "dynamic_typing",
+  "comprehensions",
+  "decorators",
+  "generators",
+  "context_managers",
+  "dunder_methods",
+  "asyncio",
+  "standard_library",
+  "type_hints",
+  "threading",
+]

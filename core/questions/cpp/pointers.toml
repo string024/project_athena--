@@ -1,0 +1,101 @@
+schema_version = 1
+
+[[questions]]
+id         = "cpp-pointers-001"
+language   = "cpp"
+topic      = "pointers"
+difficulty = 1
+type       = "mcq"
+question   = "What does the * operator do when used in a declaration?"
+options    = ["Declares a pointer variable", "Multiplies two values", "Dereferences a pointer", "Creates a reference"]
+answer     = 0
+hint       = "int* p means p is a..."
+explanation = "In a declaration like int* p, the * indicates that p is a pointer to an int. In an expression like *p, it dereferences the pointer."
+tags       = ["pointer", "declaration"]
+
+[[questions]]
+id         = "cpp-pointers-002"
+language   = "cpp"
+topic      = "pointers"
+difficulty = 1
+type       = "output"
+question   = "What does this print?"
+code       = """
+int x = 42;
+int* p = &x;
+*p = 100;
+std::cout << x;
+"""
+answer     = "100"
+hint       = "Modifying *p changes the value at the address p points to."
+explanation = "p points to x. *p = 100 writes 100 to the memory location of x, so x is now 100."
+tags       = ["pointer", "dereference"]
+
+[[questions]]
+id         = "cpp-pointers-003"
+language   = "cpp"
+topic      = "pointers"
+difficulty = 2
+type       = "mcq"
+question   = "What is a dangling pointer?"
+options    = ["A pointer to freed/invalid memory", "A null pointer", "A pointer to a static variable", "A pointer to a const value"]
+answer     = 0
+hint       = "What happens when you delete memory but keep the pointer?"
+explanation = "A dangling pointer points to memory that has been freed or gone out of scope. Accessing it causes undefined behavior."
+tags       = ["dangling_pointer", "memory"]
+
+[[questions]]
+id         = "cpp-raii-001"
+language   = "cpp"
+topic      = "raii"
+difficulty = 1
+type       = "mcq"
+question   = "What does RAII stand for?"
+options    = ["Resource Acquisition Is Initialization", "Run-time Allocation Is Immediate", "Reference And Interface Inheritance", "Recursive Algorithm Is Iterative"]
+answer     = 0
+hint       = "It's a fundamental C++ resource management pattern."
+explanation = "RAII (Resource Acquisition Is Initialization) ties resource lifetime to object lifetime. When the object is destroyed, the resource is automatically released."
+tags       = ["raii", "memory_management"]
+
+[[questions]]
+id         = "cpp-raii-002"
+language   = "cpp"
+topic      = "raii"
+difficulty = 2
+type       = "fill_blank"
+question   = "Complete the smart pointer that provides unique ownership."
+code       = "std::_____<MyClass> ptr = std::make_unique<MyClass>();"
+answer     = "unique_ptr"
+case_sensitive = true
+accepted_aliases = []
+hint       = "This smart pointer ensures only one owner."
+explanation = "std::unique_ptr provides exclusive ownership — only one unique_ptr can own the object at a time. It automatically deletes the object when it goes out of scope."
+tags       = ["unique_ptr", "smart_pointer"]
+
+[[questions]]
+id         = "cpp-templates-001"
+language   = "cpp"
+topic      = "templates"
+difficulty = 1
+type       = "fill_blank"
+question   = "Complete the template function declaration."
+code       = "_____<typename T>\nT max_val(T a, T b) { return a > b ? a : b; }"
+answer     = "template"
+case_sensitive = true
+accepted_aliases = []
+hint       = "Which keyword introduces a template?"
+explanation = "The 'template' keyword introduces a template declaration. <typename T> or <class T> declares the type parameter T."
+tags       = ["template", "generic"]
+
+[[questions]]
+id         = "cpp-stl-001"
+language   = "cpp"
+topic      = "stl_containers"
+difficulty = 1
+type       = "mcq"
+question   = "Which STL container provides O(1) average-case lookup?"
+options    = ["std::unordered_map", "std::map", "std::vector", "std::list"]
+answer     = 0
+hint       = "Think hash table vs. tree."
+explanation = "std::unordered_map uses a hash table for O(1) average lookup. std::map uses a red-black tree for O(log n) lookup."
+tags       = ["stl", "unordered_map", "complexity"]

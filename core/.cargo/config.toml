@@ -1,0 +1,2 @@
+# The default rustup toolchain is stable-x86_64-pc-windows-gnu
+# which bundles its own linker — no Visual Studio needed.
