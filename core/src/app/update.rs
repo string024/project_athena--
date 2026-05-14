@@ -1,5 +1,5 @@
 use crate::app::{App, AppScreen};
-use crate::app::state::{DashboardState, WidgetState, widget_for_question};
+use crate::app::state::{DashboardState, TopicSelectionState, WidgetState, widget_for_question};
 use crate::engine::session::Session;
 use crate::engine::selector;
 use crate::input::keybindings::{key_to_action, Action};
@@ -13,6 +13,7 @@ pub fn handle_key(app: &mut App, key: KeyEvent) {
     match &app.screen {
         AppScreen::MainMenu => handle_menu_key(app, action),
         AppScreen::Dashboard => handle_dashboard_key(app, action),
+        AppScreen::TopicSelection => handle_topic_selection_key(app, action),
         AppScreen::Playing => handle_playing_key(app, action, key),
         AppScreen::Reveal(_) => handle_reveal_key(app, action),
         AppScreen::Summary(_) => handle_summary_key(app, action),
@@ -49,7 +50,9 @@ fn handle_dashboard_key(app: &mut App, action: Action) {
         Action::Down => app.dashboard_state.next(),
         Action::Enter => {
             if let Some(lang) = app.dashboard_state.selected_language().cloned() {
-                start_session(app, lang);
+                let topics = app.bank.topics_for(&lang);
+                app.topic_state = Some(TopicSelectionState::new(lang, topics));
+                app.screen = AppScreen::TopicSelection;
             }
         }
         Action::Escape | Action::Quit => {
@@ -59,14 +62,42 @@ fn handle_dashboard_key(app: &mut App, action: Action) {
     }
 }
 
-fn start_session(app: &mut App, language: String) {
+fn handle_topic_selection_key(app: &mut App, action: Action) {
+    match action {
+        Action::Up => {
+            if let Some(state) = &mut app.topic_state { state.previous_topic(); }
+        }
+        Action::Down => {
+            if let Some(state) = &mut app.topic_state { state.next_topic(); }
+        }
+        Action::Left => {
+            if let Some(state) = &mut app.topic_state { state.previous_count(); }
+        }
+        Action::Right => {
+            if let Some(state) = &mut app.topic_state { state.next_count(); }
+        }
+        Action::Enter => {
+            if let Some(state) = &app.topic_state {
+                let lang = state.language.clone();
+                let topic = state.selected_topic_name();
+                let count = state.selected_count();
+                start_session(app, lang, topic, count);
+            }
+        }
+        Action::Escape | Action::Quit => {
+            app.screen = AppScreen::Dashboard;
+        }
+        _ => {}
+    }
+}
+
+fn start_session(app: &mut App, language: String, topic: Option<String>, count: usize) {
     let seen: Vec<String> = app.profile.languages
         .get(&language)
         .map(|l| l.topics.values().flat_map(|t| t.seen.clone()).collect())
         .unwrap_or_default();
 
-    let count = app.config.session.default_length;
-    let questions = selector::select_questions(&app.bank, &language, None, count, &seen);
+    let questions = selector::select_questions(&app.bank, &language, topic.as_deref(), count, &seen);
 
     if questions.is_empty() {
         return; // No questions available

@@ -145,7 +145,20 @@ impl Session {
             }
         }
 
-        // Update last played date
-        profile.last_played = chrono::Local::now().format("%Y-%m-%d").to_string();
+        // Update last played date and streak
+        let today = chrono::Local::now().date_naive();
+        if profile.last_played.is_empty() {
+            profile.streak_days = 1;
+        } else if let Ok(last_played_date) = chrono::NaiveDate::parse_from_str(&profile.last_played, "%Y-%m-%d") {
+            let days_diff = (today - last_played_date).num_days();
+            if days_diff == 1 {
+                profile.streak_days += 1;
+            } else if days_diff > 1 {
+                profile.streak_days = 1;
+            }
+        } else {
+            profile.streak_days = 1;
+        }
+        profile.last_played = today.format("%Y-%m-%d").to_string();
     }
 }

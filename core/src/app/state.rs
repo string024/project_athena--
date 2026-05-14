@@ -59,6 +59,64 @@ impl DashboardState {
     }
 }
 
+pub struct TopicSelectionState {
+    pub language: String,
+    pub topics: Vec<String>,
+    pub selected_topic: usize,
+    pub counts: Vec<usize>,
+    pub selected_count_idx: usize,
+}
+
+impl TopicSelectionState {
+    pub fn new(language: String, mut topics: Vec<String>) -> Self {
+        topics.insert(0, "All Topics".to_string());
+        Self {
+            language,
+            topics,
+            selected_topic: 0,
+            counts: vec![5, 10, 20, 50],
+            selected_count_idx: 1, // Default to 10
+        }
+    }
+
+    pub fn next_topic(&mut self) {
+        if !self.topics.is_empty() {
+            self.selected_topic = (self.selected_topic + 1) % self.topics.len();
+        }
+    }
+
+    pub fn previous_topic(&mut self) {
+        if !self.topics.is_empty() {
+            self.selected_topic = if self.selected_topic == 0 { self.topics.len() - 1 } else { self.selected_topic - 1 };
+        }
+    }
+
+    pub fn next_count(&mut self) {
+        if !self.counts.is_empty() {
+            self.selected_count_idx = (self.selected_count_idx + 1) % self.counts.len();
+        }
+    }
+
+    pub fn previous_count(&mut self) {
+        if !self.counts.is_empty() {
+            self.selected_count_idx = if self.selected_count_idx == 0 { self.counts.len() - 1 } else { self.selected_count_idx - 1 };
+        }
+    }
+
+    pub fn selected_topic_name(&self) -> Option<String> {
+        if self.selected_topic == 0 {
+            None // "All Topics"
+        } else {
+            self.topics.get(self.selected_topic).cloned()
+        }
+    }
+
+    pub fn selected_count(&self) -> usize {
+        self.counts[self.selected_count_idx]
+    }
+}
+
+
 pub enum WidgetState {
     Mcq(McqState),
     TextInput(TextInputState),

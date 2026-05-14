@@ -29,6 +29,8 @@ pub struct PlayerProfile {
     pub total_questions_answered: u64,
     #[serde(default)]
     pub total_correct: u64,
+    #[serde(skip)]
+    pub is_corrupted: bool,
 }
 
 fn default_schema() -> u32 { 1 }
@@ -44,6 +46,7 @@ impl Default for PlayerProfile {
             languages: HashMap::new(),
             total_questions_answered: 0,
             total_correct: 0,
+            is_corrupted: false,
         }
     }
 }

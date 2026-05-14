@@ -3,7 +3,7 @@ use crate::engine::session::{Session, SessionSummary};
 use crate::model::*;
 use crate::store::bank::QuestionBank;
 use crate::store::profile;
-use crate::app::state::{DashboardState, MainMenuState, WidgetState};
+use crate::app::state::{DashboardState, MainMenuState, TopicSelectionState, WidgetState};
 use crossterm::event::{self, Event, KeyEventKind};
 use ratatui::prelude::*;
 use std::time::Duration;
@@ -15,6 +15,7 @@ pub mod update;
 pub enum AppScreen {
     MainMenu,
     Dashboard,
+    TopicSelection,
     Playing,
     Reveal(AnswerResult),
     Summary(SessionSummary),
@@ -28,6 +29,7 @@ pub struct App {
     pub config: AppConfig,
     pub menu_state: MainMenuState,
     pub dashboard_state: DashboardState,
+    pub topic_state: Option<TopicSelectionState>,
     pub session: Option<Session>,
     pub widget_state: Option<WidgetState>,
     pub should_quit: bool,
@@ -44,6 +46,7 @@ impl App {
             config,
             menu_state: MainMenuState::new(),
             dashboard_state: DashboardState::new(languages),
+            topic_state: None,
             session: None,
             widget_state: None,
             should_quit: false,
@@ -76,6 +79,11 @@ impl App {
             }
             AppScreen::Dashboard => {
                 dashboard::render_dashboard(f, &self.dashboard_state, &self.bank, &self.profile);
+            }
+            AppScreen::TopicSelection => {
+                if let Some(state) = &self.topic_state {
+                    topic::render_topic_selection(f, state, &self.bank, &self.profile);
+                }
             }
             AppScreen::Playing => {
                 if let Some(session) = &self.session {
