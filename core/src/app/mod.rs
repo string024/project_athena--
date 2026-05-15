@@ -20,6 +20,7 @@ pub enum AppScreen {
     Reveal(AnswerResult),
     Summary(SessionSummary),
     Stats,
+    ResetWarning,
 }
 
 pub struct App {
@@ -166,6 +167,9 @@ impl App {
             }
             AppScreen::Stats => {
                 stats::render_stats(f, f.area(), &self.profile);
+            }
+            AppScreen::ResetWarning => {
+                reset::render_reset_warning(f, f.area());
             }
         }
     }

@@ -9,6 +9,7 @@ pub struct AnsweredQuestion {
     pub question: Question,
     pub result: AnswerResult,
     pub time_taken_secs: f64,
+    pub was_mastered: bool,
 }
 
 /// An active game session.
@@ -16,6 +17,7 @@ pub struct Session {
     pub language: String,
     pub topic: Option<String>,
     pub questions: Vec<Question>,
+    pub mastered_question_ids: std::collections::HashSet<String>,
     pub current_index: usize,
     pub answers: Vec<AnsweredQuestion>,
     pub scorer: Scorer,
@@ -31,6 +33,8 @@ pub struct SessionSummary {
     pub topic: Option<String>,
     pub total_questions: usize,
     pub correct_count: usize,
+    pub new_questions: usize,
+    pub new_correct: usize,
     pub total_xp: i64,
     pub accuracy: f64,
     pub total_time_secs: f64,
@@ -38,12 +42,13 @@ pub struct SessionSummary {
 }
 
 impl Session {
-    pub fn new(language: String, topic: Option<String>, questions: Vec<Question>) -> Self {
+    pub fn new(language: String, topic: Option<String>, questions: Vec<Question>, mastered_question_ids: std::collections::HashSet<String>) -> Self {
         let now = Instant::now();
         Self {
             language,
             topic,
             questions,
+            mastered_question_ids,
             current_index: 0,
             answers: Vec::new(),
             scorer: Scorer::new(),
@@ -73,9 +78,10 @@ impl Session {
     pub fn submit_answer(&mut self, submission: Submission) -> AnswerResult {
         let time_taken = self.question_start.elapsed().as_secs_f64();
         let question = self.questions[self.current_index].clone();
+        let is_mastered = self.mastered_question_ids.contains(&question.id);
 
         let (correct, canonical) = evaluator::evaluate(&question, &submission);
-        let score_event = self.scorer.score(correct, self.used_hint, time_taken);
+        let score_event = self.scorer.score(correct, self.used_hint, time_taken, is_mastered);
 
         let result = AnswerResult {
             correct,
@@ -88,6 +94,7 @@ impl Session {
             question,
             result: result.clone(),
             time_taken_secs: time_taken,
+            was_mastered: is_mastered,
         });
 
         result
@@ -104,11 +111,18 @@ impl Session {
     pub fn summary(&self) -> SessionSummary {
         let correct_count = self.answers.iter().filter(|a| a.result.correct).count();
         let total = self.answers.len();
+        
+        let new_answers: Vec<_> = self.answers.iter().filter(|a| !a.was_mastered).collect();
+        let new_questions = new_answers.len();
+        let new_correct = new_answers.iter().filter(|a| a.result.correct).count();
+
         SessionSummary {
             language: self.language.clone(),
             topic: self.topic.clone(),
             total_questions: total,
             correct_count,
+            new_questions,
+            new_correct,
             total_xp: self.scorer.session_xp,
             accuracy: if total > 0 { correct_count as f64 / total as f64 * 100.0 } else { 0.0 },
             total_time_secs: self.session_start.elapsed().as_secs_f64(),
@@ -120,8 +134,8 @@ impl Session {
     pub fn apply_to_profile(&self, profile: &mut PlayerProfile) {
         let summary = self.summary();
         profile.total_xp += summary.total_xp.max(0) as u64;
-        profile.total_questions_answered += summary.total_questions as u64;
-        profile.total_correct += summary.correct_count as u64;
+        profile.total_questions_answered += summary.new_questions as u64;
+        profile.total_correct += summary.new_correct as u64;
 
         // Update language progress
         profile.ensure_language(&self.language);

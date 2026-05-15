@@ -18,6 +18,7 @@ impl MainMenuState {
                 ("⚔️  Quick Play", "Pick a language and start quizzing"),
                 ("📊 Stats & Profile", "View your progress and badges"),
                 ("⚙️  Settings", "Configure keybindings and themes"),
+                ("⚠️  Reset Profile", "Erase all progress and start fresh"),
                 ("🚪 Quit", "Exit Project Athena"),
             ],
         }

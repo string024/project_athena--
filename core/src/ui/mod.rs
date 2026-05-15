@@ -7,3 +7,4 @@ pub mod reveal;
 pub mod summary;
 pub mod stats;
 pub mod topic;
+pub mod reset;

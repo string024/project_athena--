@@ -18,6 +18,7 @@ pub fn handle_key(app: &mut App, key: KeyEvent) {
         AppScreen::Reveal(_) => handle_reveal_key(app, action),
         AppScreen::Summary(_) => handle_summary_key(app, action),
         AppScreen::Stats => handle_stats_key(app, action),
+        AppScreen::ResetWarning => handle_reset_warning_key(app, action, key),
     }
 }
 
@@ -35,7 +36,10 @@ fn handle_menu_key(app: &mut App, action: Action) {
                     app.screen = AppScreen::Stats;
                 }
                 2 => {} // Settings
-                3 => app.should_quit = true, // Quit
+                3 => {
+                    app.screen = AppScreen::ResetWarning;
+                }
+                4 => app.should_quit = true, // Quit
                 _ => {}
             }
         }
@@ -92,10 +96,19 @@ fn handle_topic_selection_key(app: &mut App, action: Action) {
 }
 
 fn start_session(app: &mut App, language: String, topic: Option<String>, count: usize) {
-    let seen: Vec<String> = app.profile.languages
-        .get(&language)
-        .map(|l| l.topics.values().flat_map(|t| t.seen.clone()).collect())
-        .unwrap_or_default();
+    let mut seen: Vec<String> = Vec::new();
+    let mut mastered: std::collections::HashSet<String> = std::collections::HashSet::new();
+
+    if let Some(lang_prog) = app.profile.languages.get(&language) {
+        for t in lang_prog.topics.values() {
+            for id in &t.seen {
+                seen.push(id.clone());
+                if !t.wrong.contains(id) {
+                    mastered.insert(id.clone());
+                }
+            }
+        }
+    }
 
     let questions = selector::select_questions(&app.bank, &language, topic.as_deref(), count, &seen);
 
@@ -103,7 +116,7 @@ fn start_session(app: &mut App, language: String, topic: Option<String>, count: 
         return; // No questions available
     }
 
-    let session = Session::new(language, None, questions);
+    let session = Session::new(language, None, questions, mastered);
     if let Some(q) = session.current_question() {
         app.widget_state = Some(widget_for_question(q));
     }
@@ -256,6 +269,16 @@ fn handle_summary_key(app: &mut App, action: Action) {
 
 fn handle_stats_key(app: &mut App, action: Action) {
     if action == Action::Escape {
+        app.screen = AppScreen::MainMenu;
+    }
+}
+
+fn handle_reset_warning_key(app: &mut App, action: Action, key: KeyEvent) {
+    if action == Action::Escape || key.code == KeyCode::Char('n') || key.code == KeyCode::Char('N') {
+        app.screen = AppScreen::MainMenu;
+    } else if key.code == KeyCode::Char('y') || key.code == KeyCode::Char('Y') {
+        app.profile = PlayerProfile::default();
+        let _ = profile::save_profile(&app.profile);
         app.screen = AppScreen::MainMenu;
     }
 }
