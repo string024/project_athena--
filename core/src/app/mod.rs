@@ -3,7 +3,7 @@ use crate::engine::session::{Session, SessionSummary};
 use crate::model::*;
 use crate::store::bank::QuestionBank;
 use crate::store::profile;
-use crate::app::state::{DashboardState, MainMenuState, TopicSelectionState, WidgetState};
+use crate::app::state::{DashboardState, MainMenuState, TopicSelectionState, WidgetState, SettingsState};
 use crossterm::event::{self, Event, KeyEventKind};
 use ratatui::prelude::*;
 use std::time::Duration;
@@ -20,6 +20,7 @@ pub enum AppScreen {
     Reveal(AnswerResult),
     Summary(SessionSummary),
     Stats,
+    Settings,
     ResetWarning,
 }
 
@@ -31,6 +32,7 @@ pub struct App {
     pub menu_state: MainMenuState,
     pub dashboard_state: DashboardState,
     pub topic_state: Option<TopicSelectionState>,
+    pub settings_state: Option<SettingsState>,
     pub session: Option<Session>,
     pub widget_state: Option<WidgetState>,
     pub should_quit: bool,
@@ -38,6 +40,7 @@ pub struct App {
 
 impl App {
     pub fn new(bank: QuestionBank, config: AppConfig) -> Self {
+        crate::ui::theme::Theme::set_theme(&config.ui.theme);
         let profile_data = profile::load_profile().unwrap_or_default();
         let languages = bank.available_languages();
         Self {
@@ -48,6 +51,7 @@ impl App {
             menu_state: MainMenuState::new(),
             dashboard_state: DashboardState::new(languages),
             topic_state: None,
+            settings_state: None,
             session: None,
             widget_state: None,
             should_quit: false,
@@ -167,6 +171,11 @@ impl App {
             }
             AppScreen::Stats => {
                 stats::render_stats(f, f.area(), &self.profile);
+            }
+            AppScreen::Settings => {
+                if let Some(state) = &self.settings_state {
+                    settings::render_settings(f, f.area(), state);
+                }
             }
             AppScreen::ResetWarning => {
                 reset::render_reset_warning(f, f.area());

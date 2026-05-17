@@ -1,5 +1,5 @@
 use crate::app::{App, AppScreen};
-use crate::app::state::{DashboardState, TopicSelectionState, WidgetState, widget_for_question};
+use crate::app::state::{DashboardState, TopicSelectionState, WidgetState, widget_for_question, SettingsState};
 use crate::engine::session::Session;
 use crate::engine::selector;
 use crate::input::keybindings::{key_to_action, Action};
@@ -18,6 +18,7 @@ pub fn handle_key(app: &mut App, key: KeyEvent) {
         AppScreen::Reveal(_) => handle_reveal_key(app, action),
         AppScreen::Summary(_) => handle_summary_key(app, action),
         AppScreen::Stats => handle_stats_key(app, action),
+        AppScreen::Settings => handle_settings_key(app, action),
         AppScreen::ResetWarning => handle_reset_warning_key(app, action, key),
     }
 }
@@ -35,7 +36,13 @@ fn handle_menu_key(app: &mut App, action: Action) {
                 1 => { // Stats
                     app.screen = AppScreen::Stats;
                 }
-                2 => {} // Settings
+                2 => { // Settings
+                    app.settings_state = Some(SettingsState::new(
+                        app.config.ui.theme.clone(),
+                        app.config.session.default_length,
+                    ));
+                    app.screen = AppScreen::Settings;
+                }
                 3 => {
                     app.screen = AppScreen::ResetWarning;
                 }
@@ -55,7 +62,7 @@ fn handle_dashboard_key(app: &mut App, action: Action) {
         Action::Enter => {
             if let Some(lang) = app.dashboard_state.selected_language().cloned() {
                 let topics = app.bank.topics_for(&lang);
-                app.topic_state = Some(TopicSelectionState::new(lang, topics));
+                app.topic_state = Some(TopicSelectionState::new(lang, topics, app.config.session.default_length));
                 app.screen = AppScreen::TopicSelection;
             }
         }
@@ -270,6 +277,28 @@ fn handle_summary_key(app: &mut App, action: Action) {
 fn handle_stats_key(app: &mut App, action: Action) {
     if action == Action::Escape {
         app.screen = AppScreen::MainMenu;
+    }
+}
+
+fn handle_settings_key(app: &mut App, action: Action) {
+    if let Some(state) = &mut app.settings_state {
+        match action {
+            Action::Up => state.previous_item(),
+            Action::Down => state.next_item(),
+            Action::Left => state.adjust_left(),
+            Action::Right => state.adjust_right(),
+            Action::Escape | Action::Enter => {
+                // Save settings
+                app.config.ui.theme = state.current_theme();
+                app.config.session.default_length = state.session_length;
+                crate::ui::theme::Theme::set_theme(&app.config.ui.theme);
+                let _ = app.config.save();
+                
+                app.settings_state = None;
+                app.screen = AppScreen::MainMenu;
+            }
+            _ => {}
+        }
     }
 }
 

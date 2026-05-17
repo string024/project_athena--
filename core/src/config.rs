@@ -1,8 +1,8 @@
 use anyhow::Result;
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 use std::path::PathBuf;
 
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct AppConfig {
     #[serde(default)]
     pub ui: UiConfig,
@@ -14,7 +14,7 @@ pub struct AppConfig {
     pub questions: QuestionConfig,
 }
 
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct UiConfig {
     #[serde(default = "default_theme")]
     pub theme: String,
@@ -22,7 +22,7 @@ pub struct UiConfig {
     pub show_timer: bool,
 }
 
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct SessionConfig {
     #[serde(default = "default_session_length")]
     pub default_length: usize,
@@ -30,7 +30,7 @@ pub struct SessionConfig {
     pub auto_advance_delay_ms: u64,
 }
 
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct InputConfig {
     #[serde(default = "default_up")]
     pub up: String,
@@ -48,7 +48,7 @@ pub struct InputConfig {
     pub quit: String,
 }
 
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct QuestionConfig {
     #[serde(default)]
     pub user_questions_dir: Option<String>,
@@ -114,5 +114,16 @@ impl AppConfig {
         } else {
             Ok(Self::default())
         }
+    }
+
+    pub fn save(&self) -> Result<()> {
+        let dir = athena_dir();
+        if !dir.exists() {
+            std::fs::create_dir_all(&dir)?;
+        }
+        let config_path = dir.join("config.toml");
+        let content = toml::to_string_pretty(self)?;
+        std::fs::write(config_path, content)?;
+        Ok(())
     }
 }

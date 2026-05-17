@@ -69,14 +69,22 @@ pub struct TopicSelectionState {
 }
 
 impl TopicSelectionState {
-    pub fn new(language: String, mut topics: Vec<String>) -> Self {
+    pub fn new(language: String, mut topics: Vec<String>, default_length: usize) -> Self {
         topics.insert(0, "All Topics".to_string());
+        
+        let mut counts = vec![5, 10, 20, 50];
+        if !counts.contains(&default_length) {
+            counts.push(default_length);
+            counts.sort_unstable();
+        }
+        let selected_count_idx = counts.iter().position(|&x| x == default_length).unwrap_or(1);
+        
         Self {
             language,
             topics,
             selected_topic: 0,
-            counts: vec![5, 10, 20, 50],
-            selected_count_idx: 1, // Default to 10
+            counts,
+            selected_count_idx,
         }
     }
 
@@ -141,5 +149,55 @@ pub fn widget_for_question(q: &Question) -> WidgetState {
             shuffled.shuffle(&mut rng);
             WidgetState::Ordering(OrderingState::new(shuffled))
         }
+    }
+}
+
+pub struct SettingsState {
+    pub selected: usize,
+    pub items: Vec<&'static str>,
+    pub theme_idx: usize,
+    pub themes: Vec<String>,
+    pub session_length: usize,
+}
+
+impl SettingsState {
+    pub fn new(current_theme: String, current_length: usize) -> Self {
+        let themes = vec!["dark".to_string(), "light".to_string(), "high_contrast".to_string()];
+        let theme_idx = themes.iter().position(|t| t == &current_theme).unwrap_or(0);
+        Self {
+            selected: 0,
+            items: vec!["Theme", "Session Length"],
+            theme_idx,
+            themes,
+            session_length: current_length,
+        }
+    }
+
+    pub fn next_item(&mut self) {
+        self.selected = (self.selected + 1) % self.items.len();
+    }
+
+    pub fn previous_item(&mut self) {
+        self.selected = if self.selected == 0 { self.items.len() - 1 } else { self.selected - 1 };
+    }
+
+    pub fn adjust_right(&mut self) {
+        match self.selected {
+            0 => self.theme_idx = (self.theme_idx + 1) % self.themes.len(),
+            1 => if self.session_length < 50 { self.session_length += 5 },
+            _ => {}
+        }
+    }
+
+    pub fn adjust_left(&mut self) {
+        match self.selected {
+            0 => self.theme_idx = if self.theme_idx == 0 { self.themes.len() - 1 } else { self.theme_idx - 1 },
+            1 => if self.session_length > 5 { self.session_length -= 5 },
+            _ => {}
+        }
+    }
+
+    pub fn current_theme(&self) -> String {
+        self.themes[self.theme_idx].clone()
     }
 }
