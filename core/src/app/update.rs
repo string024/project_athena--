@@ -11,9 +11,10 @@ pub fn handle_key(app: &mut App, key: KeyEvent) {
     let action = key_to_action(key.code, key.modifiers);
 
     match &app.screen {
+        AppScreen::Splash => handle_splash_key(app, action),
         AppScreen::MainMenu => handle_menu_key(app, action),
         AppScreen::Dashboard => handle_dashboard_key(app, action),
-        AppScreen::TopicSelection => handle_topic_selection_key(app, action),
+        AppScreen::TopicSelection => handle_topic_selection_key(app, action, key),
         AppScreen::Playing => handle_playing_key(app, action, key),
         AppScreen::Reveal(_) => handle_reveal_key(app, action),
         AppScreen::Summary(_) => handle_summary_key(app, action),
@@ -21,6 +22,10 @@ pub fn handle_key(app: &mut App, key: KeyEvent) {
         AppScreen::Settings => handle_settings_key(app, action),
         AppScreen::ResetWarning => handle_reset_warning_key(app, action, key),
     }
+}
+
+fn handle_splash_key(_app: &mut App, _action: Action) {
+    // Splash screen is constant and locked; key inputs are ignored.
 }
 
 fn handle_menu_key(app: &mut App, action: Action) {
@@ -73,7 +78,59 @@ fn handle_dashboard_key(app: &mut App, action: Action) {
     }
 }
 
-fn handle_topic_selection_key(app: &mut App, action: Action) {
+fn handle_topic_selection_key(app: &mut App, action: Action, key: KeyEvent) {
+    if let Some(state) = &mut app.topic_state {
+        if state.search_open {
+            match key.code {
+                KeyCode::Esc => {
+                    state.search_open = false;
+                    state.search_query.clear();
+                }
+                KeyCode::Enter => {
+                    let filtered = state.filtered_topics();
+                    if !filtered.is_empty() {
+                        let selected_idx = state.search_selected_idx.min(filtered.len() - 1);
+                        let (real_idx, _) = filtered[selected_idx];
+                        state.selected_topic = real_idx;
+                        state.search_open = false;
+                        
+                        // Start session immediately
+                        let lang = state.language.clone();
+                        let topic = state.selected_topic_name();
+                        let count = state.selected_count();
+                        start_session(app, lang, topic, count);
+                    }
+                }
+                KeyCode::Up => {
+                    let filtered_len = state.filtered_topics().len();
+                    if filtered_len > 0 {
+                        state.search_selected_idx = if state.search_selected_idx == 0 {
+                            filtered_len - 1
+                        } else {
+                            state.search_selected_idx - 1
+                        };
+                    }
+                }
+                KeyCode::Down => {
+                    let filtered_len = state.filtered_topics().len();
+                    if filtered_len > 0 {
+                        state.search_selected_idx = (state.search_selected_idx + 1) % filtered_len;
+                    }
+                }
+                KeyCode::Backspace => {
+                    state.search_query.pop();
+                    state.search_selected_idx = 0; // reset active match on type change
+                }
+                KeyCode::Char(c) => {
+                    state.search_query.push(c);
+                    state.search_selected_idx = 0; // reset active match on type change
+                }
+                _ => {}
+            }
+            return;
+        }
+    }
+
     match action {
         Action::Up => {
             if let Some(state) = &mut app.topic_state { state.previous_topic(); }
@@ -98,7 +155,16 @@ fn handle_topic_selection_key(app: &mut App, action: Action) {
         Action::Escape | Action::Quit => {
             app.screen = AppScreen::Dashboard;
         }
-        _ => {}
+        _ => {
+            // If '/' is pressed in normal mode, toggle search modal
+            if let KeyCode::Char('/') = key.code {
+                if let Some(state) = &mut app.topic_state {
+                    state.search_open = true;
+                    state.search_query.clear();
+                    state.search_selected_idx = 0;
+                }
+            }
+        }
     }
 }
 
@@ -123,7 +189,7 @@ fn start_session(app: &mut App, language: String, topic: Option<String>, count: 
         return; // No questions available
     }
 
-    let session = Session::new(language, None, questions, mastered);
+    let session = Session::new(language, topic, questions, mastered);
     if let Some(q) = session.current_question() {
         app.widget_state = Some(widget_for_question(q));
     }

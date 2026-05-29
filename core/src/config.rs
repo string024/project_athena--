@@ -54,7 +54,7 @@ pub struct QuestionConfig {
     pub user_questions_dir: Option<String>,
 }
 
-fn default_theme() -> String { "dark".to_string() }
+fn default_theme() -> String { "native_theme".to_string() }
 fn default_true() -> bool { true }
 fn default_session_length() -> usize { 10 }
 fn default_auto_advance() -> u64 { 1500 }

@@ -1,6 +1,5 @@
 use ratatui::prelude::*;
 use ratatui::widgets::*;
-use crate::ui::theme::Theme;
 
 pub struct McqState {
     pub options: Vec<String>,
@@ -24,35 +23,60 @@ impl McqState {
 }
 
 pub fn render_mcq(f: &mut Frame, area: Rect, state: &McqState) {
-    // Render options in a 2x2 grid
-    let rows = Layout::default()
+    let n = state.options.len();
+    if n == 0 { return; }
+
+    // Render as full-width boxes to ensure perfect visual consistency and complete readability
+    let chunks = Layout::default()
         .direction(Direction::Vertical)
-        .constraints([Constraint::Length(3), Constraint::Length(3)])
+        .constraints(
+            state.options.iter().map(|_| Constraint::Length(3)).collect::<Vec<_>>()
+        )
         .split(area);
 
-    for (row_idx, row) in rows.iter().enumerate() {
-        let cols = Layout::default()
-            .direction(Direction::Horizontal)
-            .constraints([Constraint::Percentage(50), Constraint::Percentage(50)])
-            .split(*row);
+    for (i, opt) in state.options.iter().enumerate() {
+        if i >= chunks.len() { break; }
+        
+        let letter = (b'a' + i as u8) as char;
+        let is_selected = state.selected == Some(i);
 
-        for col_idx in 0..2 {
-            let opt_idx = row_idx * 2 + col_idx;
-            if opt_idx >= state.options.len() { break; }
+        let border_style = if is_selected {
+            Style::default().fg(Color::Rgb(180, 190, 254)) // Lavender
+        } else {
+            Style::default().fg(Color::Rgb(49, 50, 68)) // Surface0 (#313244)
+        };
 
-            let label = format!(" {}  {}", (b'a' + opt_idx as u8) as char, state.options[opt_idx]);
-            let style = match state.selected {
-                Some(sel) if sel == opt_idx => Style::default().fg(Theme::text_bright()).bg(Theme::primary()).add_modifier(Modifier::BOLD),
-                _ => Style::default().fg(Theme::text()).bg(Theme::surface()),
-            };
+        let label_style = if is_selected {
+            Style::default()
+                .fg(Color::Rgb(30, 30, 46))
+                .bg(Color::Rgb(180, 190, 254))
+                .add_modifier(Modifier::BOLD)
+        } else {
+            Style::default()
+                .fg(Color::Rgb(180, 190, 254))
+                .add_modifier(Modifier::BOLD)
+        };
 
-            let block = Block::default()
-                .borders(Borders::ALL)
-                .border_type(BorderType::Rounded)
-                .border_style(style);
+        let text_style = if is_selected {
+            Style::default()
+                .fg(Color::Rgb(180, 190, 254))
+                .add_modifier(Modifier::BOLD)
+        } else {
+            Style::default().fg(Color::Rgb(205, 214, 244)) // Subtext (#cdd6f4)
+        };
 
-            let para = Paragraph::new(label).style(style).block(block);
-            f.render_widget(para, cols[col_idx]);
-        }
+        let content = Line::from(vec![
+            Span::styled(format!(" {} ", letter), label_style),
+            Span::styled(format!(" {}", opt), text_style),
+        ]);
+
+        let block = Block::default()
+            .borders(Borders::ALL)
+            .border_type(BorderType::Rounded)
+            .border_style(border_style)
+            .padding(Padding::vertical(0));
+
+        let paragraph = Paragraph::new(content).block(block);
+        f.render_widget(paragraph, chunks[i]);
     }
 }

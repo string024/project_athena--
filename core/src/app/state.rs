@@ -16,7 +16,7 @@ impl MainMenuState {
             selected: 0,
             items: vec![
                 ("⚔️  Quick Play", "Pick a language and start quizzing"),
-                ("📊 Stats & Profile", "View your progress and badges"),
+                ("📊 Stats Dashboard", "View your progress and badges"),
                 ("⚙️  Settings", "Configure keybindings and themes"),
                 ("⚠️  Reset Profile", "Erase all progress and start fresh"),
                 ("🚪 Quit", "Exit Project Athena"),
@@ -66,6 +66,9 @@ pub struct TopicSelectionState {
     pub selected_topic: usize,
     pub counts: Vec<usize>,
     pub selected_count_idx: usize,
+    pub search_open: bool,
+    pub search_query: String,
+    pub search_selected_idx: usize,
 }
 
 impl TopicSelectionState {
@@ -85,6 +88,27 @@ impl TopicSelectionState {
             selected_topic: 0,
             counts,
             selected_count_idx,
+            search_open: false,
+            search_query: String::new(),
+            search_selected_idx: 0,
+        }
+    }
+
+    pub fn filtered_topics(&self) -> Vec<(usize, String)> {
+        if self.search_query.is_empty() {
+            self.topics.iter().enumerate().map(|(idx, t)| (idx, t.clone())).collect()
+        } else {
+            let q = self.search_query.to_lowercase();
+            self.topics.iter().enumerate()
+                .filter(|(_, t)| {
+                    if *t == "All Topics" {
+                        "all topics (mixed)".contains(&q)
+                    } else {
+                        t.replace("_", " ").to_lowercase().contains(&q)
+                    }
+                })
+                .map(|(idx, t)| (idx, t.clone()))
+                .collect()
         }
     }
 
@@ -162,11 +186,11 @@ pub struct SettingsState {
 
 impl SettingsState {
     pub fn new(current_theme: String, current_length: usize) -> Self {
-        let themes = vec!["dark".to_string(), "light".to_string(), "high_contrast".to_string()];
+        let themes = vec!["native_theme".to_string()];
         let theme_idx = themes.iter().position(|t| t == &current_theme).unwrap_or(0);
         Self {
             selected: 0,
-            items: vec!["Theme", "Session Length"],
+            items: vec!["Theme", "Session Length", "Edit Profile"],
             theme_idx,
             themes,
             session_length: current_length,
@@ -185,7 +209,7 @@ impl SettingsState {
         match self.selected {
             0 => self.theme_idx = (self.theme_idx + 1) % self.themes.len(),
             1 => if self.session_length < 50 { self.session_length += 5 },
-            _ => {}
+            _ => {} // Edit Profile — no-op for now
         }
     }
 
@@ -193,7 +217,7 @@ impl SettingsState {
         match self.selected {
             0 => self.theme_idx = if self.theme_idx == 0 { self.themes.len() - 1 } else { self.theme_idx - 1 },
             1 => if self.session_length > 5 { self.session_length -= 5 },
-            _ => {}
+            _ => {} // Edit Profile — no-op for now
         }
     }
 

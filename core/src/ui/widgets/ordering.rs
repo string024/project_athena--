@@ -43,8 +43,11 @@ pub fn render_ordering(f: &mut Frame, area: Rect, state: &OrderingState) {
     let block = Block::default()
         .borders(Borders::ALL)
         .border_type(BorderType::Rounded)
-        .border_style(Style::default().fg(Theme::primary()))
-        .title(Span::styled(" Reorder the Code ", Theme::title_style()));
+        .border_style(Style::default().fg(Color::Rgb(49, 50, 68))) // #313244
+        .title(Span::styled(
+            " Reorder the Code ",
+            Style::default().fg(Color::Rgb(180, 190, 254)).add_modifier(Modifier::BOLD),
+        ));
 
     let inner = block.inner(area);
     f.render_widget(block, area);
@@ -52,13 +55,21 @@ pub fn render_ordering(f: &mut Frame, area: Rect, state: &OrderingState) {
     let lines: Vec<Line> = state.lines.iter().enumerate().map(|(i, (_, content))| {
         let is_cursor = i == state.cursor;
         let style = if is_cursor {
-            Style::default().fg(Theme::text_bright()).bg(Theme::primary_dim()).add_modifier(Modifier::BOLD)
+            Style::default()
+                .fg(Color::Rgb(205, 214, 244))  // #cdd6f4
+                .bg(Color::Rgb(49, 50, 68))      // surface0
+                .add_modifier(Modifier::BOLD)
         } else {
             Theme::code_style()
         };
         let prefix = if is_cursor { " ▸ " } else { "   " };
+        let num_style = if is_cursor {
+            Style::default().fg(Color::Rgb(180, 190, 254)).add_modifier(Modifier::BOLD)
+        } else {
+            Style::default().fg(Color::Rgb(108, 112, 134))
+        };
         Line::from(vec![
-            Span::styled(format!("{}{:>3} │ ", prefix, i + 1), if is_cursor { style } else { Theme::dim_style() }),
+            Span::styled(format!("{}{:>3} │ ", prefix, i + 1), num_style),
             Span::styled(content.as_str(), style),
         ])
     }).collect();

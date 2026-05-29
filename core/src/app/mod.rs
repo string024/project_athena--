@@ -6,13 +6,14 @@ use crate::store::profile;
 use crate::app::state::{DashboardState, MainMenuState, TopicSelectionState, WidgetState, SettingsState};
 use crossterm::event::{self, Event, KeyEventKind};
 use ratatui::prelude::*;
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 pub mod state;
 pub mod update;
 
 /// Top-level application states.
 pub enum AppScreen {
+    Splash,
     MainMenu,
     Dashboard,
     TopicSelection,
@@ -36,6 +37,9 @@ pub struct App {
     pub session: Option<Session>,
     pub widget_state: Option<WidgetState>,
     pub should_quit: bool,
+    // Splash screen state
+    pub splash_progress: f64,
+    pub splash_start: Option<Instant>,
 }
 
 impl App {
@@ -44,7 +48,7 @@ impl App {
         let profile_data = profile::load_profile().unwrap_or_default();
         let languages = bank.available_languages();
         Self {
-            screen: AppScreen::MainMenu,
+            screen: AppScreen::Splash,
             profile: profile_data,
             bank,
             config,
@@ -55,21 +59,45 @@ impl App {
             session: None,
             widget_state: None,
             should_quit: false,
+            splash_progress: 0.0,
+            splash_start: None,
         }
     }
 
     pub fn run(&mut self, terminal: &mut ratatui::Terminal<impl Backend>) -> anyhow::Result<()> {
+        self.splash_start = Some(Instant::now());
         terminal.draw(|f| self.draw(f))?;
 
         while !self.should_quit {
-            if event::poll(Duration::from_millis(500))? {
+            // 16ms poll during splash ≈ 60fps; 200ms elsewhere to save CPU.
+            let poll_duration = match self.screen {
+                AppScreen::Splash => Duration::from_millis(16),
+                AppScreen::MainMenu | AppScreen::TopicSelection | AppScreen::Settings | AppScreen::Dashboard | AppScreen::Playing => Duration::from_millis(50),
+                _ => Duration::from_millis(200),
+            };
+
+            if event::poll(poll_duration)? {
                 if let Event::Key(key) = event::read()? {
                     if key.kind == KeyEventKind::Press || key.kind == KeyEventKind::Repeat {
                         update::handle_key(self, key);
-                        terminal.draw(|f| self.draw(f))?;
                     }
                 }
             }
+
+            // Compute splash progress from wall-clock time (no jitter)
+            if let AppScreen::Splash = &self.screen {
+                if let Some(start) = self.splash_start {
+                    let total_elapsed = start.elapsed();
+                    let total_ms = 1600.0; // 1.6s
+                    self.splash_progress = (total_elapsed.as_secs_f64() * 1000.0 / total_ms * 100.0).min(100.0);
+                    if self.splash_progress >= 100.0 {
+                        self.splash_progress = 100.0;
+                        self.screen = AppScreen::MainMenu;
+                    }
+                }
+            }
+
+            terminal.draw(|f| self.draw(f))?;
         }
         let _ = profile::save_profile(&self.profile);
         Ok(())
@@ -79,6 +107,9 @@ impl App {
         use crate::ui::*;
 
         match &self.screen {
+            AppScreen::Splash => {
+                splash::render_splash(f, self.splash_progress);
+            }
             AppScreen::MainMenu => {
                 menu::render_main_menu(f, &self.menu_state, self.profile.total_xp, self.profile.streak_days);
             }
@@ -98,22 +129,79 @@ impl App {
                         area,
                     );
 
-                    let chunks = Layout::default()
+                    // Outer layout: content area + footer
+                    let outer = Layout::default()
                         .direction(Direction::Vertical)
                         .constraints([
-                            Constraint::Percentage(45), // Question header + code
-                            Constraint::Percentage(45), // Input widget
-                            Constraint::Length(2),      // Footer
+                            Constraint::Min(0),    // Content (centered box)
+                            Constraint::Length(2), // Footer
                         ])
-                        .margin(1)
                         .split(area);
 
-                    question::render_question_header(f, chunks[0], session);
+                    // Calculate dynamic box size based on question content
+                    let question = session.current_question();
+                    let has_code = question.map_or(false, |q| !q.code.is_empty());
+                    let code_lines = question.map_or(0, |q| q.code.lines().count());
+                    let code_height: u16 = if has_code { code_lines as u16 + 3 } else { 0 };
+
+                    // Widget height depends on type
+                    let widget_height: u16 = match &self.widget_state {
+                        Some(WidgetState::Mcq(s)) => s.options.len() as u16 * 3,
+                        Some(WidgetState::TextInput(_)) => 4,
+                        Some(WidgetState::CodeEditor(s)) => (s.lines.len() as u16).max(3) + 3,
+                        Some(WidgetState::BugSpotter(s)) => s.lines.len() as u16 + 3,
+                        Some(WidgetState::Ordering(s)) => s.lines.len() as u16 + 3,
+                        None => 4,
+                    };
+
+                    // Box: border(2) + padding(2) + counter(1) + spacer(1) + question(2) + spacer_or_0 + code + divider(1) + widget
+                    let inner_height = 4 + 2 + (if has_code { 1 } else { 0 }) + code_height + 1 + widget_height;
+                    let box_height = inner_height + 4; // +4 for border(2) + padding(2)
+                    let box_width = 72u16;
+
+                    // Center the box
+                    let cx = outer[0].x + outer[0].width.saturating_sub(box_width) / 2;
+                    let cy = outer[0].y + outer[0].height.saturating_sub(box_height) / 2;
+                    let box_area = Rect::new(
+                        cx, cy,
+                        box_width.min(outer[0].width),
+                        box_height.min(outer[0].height),
+                    );
+
+                    // Language-colored border title
+                    let lang_name = self.bank.language_display_name(&session.language);
+                    let lang_color = theme::Theme::lang_color(&session.language);
+                    let topic_display = session.topic.as_deref().unwrap_or("Mixed").replace('_', " ");
+
+                    let outer_block = ratatui::widgets::Block::default()
+                        .borders(ratatui::widgets::Borders::ALL)
+                        .border_type(ratatui::widgets::BorderType::Rounded)
+                        .border_style(Style::default().fg(Color::Rgb(49, 50, 68)))
+                        .title(ratatui::text::Span::styled(
+                            format!(" {} ─ {} ", lang_name, topic_display),
+                            Style::default().fg(lang_color).add_modifier(Modifier::BOLD),
+                        ))
+                        .padding(ratatui::widgets::Padding::new(2, 2, 1, 1));
+
+                    let inner_area = outer_block.inner(box_area);
+                    f.render_widget(outer_block, box_area);
+
+                    // Split inner area: question header + widget
+                    let header_height = 4 + (if has_code { 1 } else { 0 }) + code_height + 1;
+                    let inner_chunks = Layout::default()
+                        .direction(Direction::Vertical)
+                        .constraints([
+                            Constraint::Length(header_height), // Question header + code + divider
+                            Constraint::Min(0),                // Widget
+                        ])
+                        .split(inner_area);
+
+                    question::render_question_header(f, inner_chunks[0], session);
 
                     if let Some(ws) = &self.widget_state {
                         match ws {
                             WidgetState::Mcq(s) => {
-                                crate::ui::widgets::mcq::render_mcq(f, chunks[1], s);
+                                crate::ui::widgets::mcq::render_mcq(f, inner_chunks[1], s);
                             }
                             WidgetState::TextInput(s) => {
                                 let prompt = match session.current_question().map(|q| &q.challenge_type) {
@@ -121,35 +209,38 @@ impl App {
                                     Some(ChallengeType::Output) => "Expected Output",
                                     _ => "Your Answer",
                                 };
-                                crate::ui::widgets::text_input::render_text_input(f, chunks[1], s, prompt);
+                                crate::ui::widgets::text_input::render_text_input(f, inner_chunks[1], s, prompt);
                             }
                             WidgetState::CodeEditor(s) => {
-                                crate::ui::widgets::code_editor::render_code_editor(f, chunks[1], s);
+                                crate::ui::widgets::code_editor::render_code_editor(f, inner_chunks[1], s);
                             }
                             WidgetState::BugSpotter(s) => {
-                                crate::ui::widgets::bug_spotter::render_bug_spotter(f, chunks[1], s);
+                                crate::ui::widgets::bug_spotter::render_bug_spotter(f, inner_chunks[1], s);
                             }
                             WidgetState::Ordering(s) => {
-                                crate::ui::widgets::ordering::render_ordering(f, chunks[1], s);
+                                crate::ui::widgets::ordering::render_ordering(f, inner_chunks[1], s);
                             }
                         }
                     }
 
+                    // Footer
                     if let Some(q) = session.current_question() {
-                        let footer_text = if session.used_hint {
-                            if !q.hint.is_empty() {
+                        let footer_line = if session.used_hint {
+                            let hint_text = if !q.hint.is_empty() {
                                 format!("💡 Hint: {}", q.hint)
                             } else {
                                 "💡 No hint available for this question.".to_string()
-                            }
+                            };
+                            ratatui::text::Line::from(ratatui::text::Span::styled(
+                                hint_text,
+                                Style::default().fg(Color::Rgb(249, 226, 175)), // #f9e2af — yellow
+                            ))
                         } else {
-                            question::challenge_hints(&q.challenge_type).to_string()
+                            question::challenge_footer(&q.challenge_type)
                         };
-                        let footer = ratatui::widgets::Paragraph::new(ratatui::text::Line::from(
-                            ratatui::text::Span::styled(footer_text, theme::Theme::dim_style()),
-                        ))
-                        .alignment(Alignment::Center);
-                        f.render_widget(footer, chunks[2]);
+                        let footer = ratatui::widgets::Paragraph::new(footer_line)
+                            .alignment(Alignment::Center);
+                        f.render_widget(footer, outer[1]);
                     }
                 }
             }

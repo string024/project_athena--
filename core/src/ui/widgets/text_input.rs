@@ -1,6 +1,5 @@
 use ratatui::prelude::*;
 use ratatui::widgets::*;
-use crate::ui::theme::Theme;
 
 pub struct TextInputState {
     pub input: String,
@@ -50,8 +49,11 @@ pub fn render_text_input(f: &mut Frame, area: Rect, state: &TextInputState, prom
     let block = Block::default()
         .borders(Borders::ALL)
         .border_type(BorderType::Rounded)
-        .border_style(Style::default().fg(Theme::primary()))
-        .title(Span::styled(format!(" {} ", prompt), Theme::title_style()));
+        .border_style(Style::default().fg(Color::Rgb(49, 50, 68))) // #313244
+        .title(Span::styled(
+            format!(" {} ", prompt),
+            Style::default().fg(Color::Rgb(180, 190, 254)).add_modifier(Modifier::BOLD),
+        ));
 
     let inner = block.inner(area);
     f.render_widget(block, area);
@@ -59,10 +61,10 @@ pub fn render_text_input(f: &mut Frame, area: Rect, state: &TextInputState, prom
     // Split text at cursor position so the cursor block renders in the right spot
     let (before, after) = state.input.split_at(state.cursor_pos.min(state.input.len()));
     let para = Paragraph::new(Line::from(vec![
-        Span::styled("> ", Style::default().fg(Theme::primary())),
-        Span::styled(before, Style::default().fg(Theme::text_bright())),
-        Span::styled("█", Style::default().fg(Theme::primary())),
-        Span::styled(after, Style::default().fg(Theme::text_bright())),
+        Span::styled("> ", Style::default().fg(Color::Rgb(180, 190, 254))),
+        Span::styled(before, Style::default().fg(Color::Rgb(205, 214, 244))),
+        Span::styled("█", Style::default().fg(Color::Rgb(180, 190, 254))),
+        Span::styled(after, Style::default().fg(Color::Rgb(205, 214, 244))),
     ]));
     f.render_widget(para, inner);
 }

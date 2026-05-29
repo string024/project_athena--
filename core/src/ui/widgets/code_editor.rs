@@ -76,22 +76,28 @@ pub fn render_code_editor(f: &mut Frame, area: Rect, state: &CodeEditorState) {
     let block = Block::default()
         .borders(Borders::ALL)
         .border_type(BorderType::Rounded)
-        .border_style(Style::default().fg(Theme::primary()))
-        .title(Span::styled(" Code Editor ", Theme::title_style()));
+        .border_style(Style::default().fg(Color::Rgb(49, 50, 68))) // #313244
+        .title(Span::styled(
+            " Code Editor ",
+            Style::default().fg(Color::Rgb(180, 190, 254)).add_modifier(Modifier::BOLD),
+        ));
 
     let inner = block.inner(area);
     f.render_widget(block, area);
 
     let lines: Vec<Line> = state.lines.iter().enumerate().map(|(i, line)| {
-        let num = Span::styled(format!("{:>3} │ ", i + 1), Theme::dim_style());
+        let num = Span::styled(
+            format!("{:>3} │ ", i + 1),
+            Style::default().fg(Color::Rgb(108, 112, 134)),
+        );
         if i == state.cursor_line {
             let col = state.cursor_col.min(line.len());
             let (before, after) = line.split_at(col);
             Line::from(vec![
                 num,
-                Span::styled(before, Style::default().fg(Theme::text_bright())),
-                Span::styled("█", Style::default().fg(Theme::primary())),
-                Span::styled(after, Style::default().fg(Theme::text_bright())),
+                Span::styled(before, Style::default().fg(Color::Rgb(205, 214, 244))),
+                Span::styled("█", Style::default().fg(Color::Rgb(180, 190, 254))),
+                Span::styled(after, Style::default().fg(Color::Rgb(205, 214, 244))),
             ])
         } else {
             Line::from(vec![num, Span::styled(line.as_str(), Theme::code_style())])

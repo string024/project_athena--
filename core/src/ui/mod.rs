@@ -1,3 +1,4 @@
+pub mod splash;
 pub mod theme;
 pub mod menu;
 pub mod dashboard;
