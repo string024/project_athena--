@@ -25,8 +25,8 @@ pub struct PlayerProfile {
     pub badges: Vec<Badge>,
     #[serde(default)]
     pub languages: HashMap<String, LanguageProgress>,
-    #[serde(default)]
-    pub total_questions_answered: u64,
+    #[serde(default, alias = "total_questions_answered", alias = "total_attempts")]
+    pub total_submissions: u64,
     #[serde(default)]
     pub total_correct: u64,
     #[serde(skip)]
@@ -44,7 +44,7 @@ impl Default for PlayerProfile {
             last_played: String::new(),
             badges: Vec::new(),
             languages: HashMap::new(),
-            total_questions_answered: 0,
+            total_submissions: 0,
             total_correct: 0,
             is_corrupted: false,
         }
@@ -52,6 +52,25 @@ impl Default for PlayerProfile {
 }
 
 impl PlayerProfile {
+    pub fn migrate(&mut self) {
+        for lang_prog in self.languages.values_mut() {
+            for topic in lang_prog.topics.values_mut() {
+                if topic.solved.is_empty() {
+                    for id in &topic.seen {
+                        if !topic.wrong.contains(id) {
+                            topic.solved.push(id.clone());
+                        }
+                    }
+                }
+                if topic.attempts.is_empty() {
+                    for id in &topic.seen {
+                        topic.attempts.insert(id.clone(), 1);
+                    }
+                }
+            }
+        }
+    }
+
     pub fn language_level(&self, lang: &str) -> u32 {
         self.languages.get(lang).map_or(0, |l| l.level)
     }

@@ -12,7 +12,10 @@ pub fn load_profile() -> Result<PlayerProfile> {
     if path.exists() {
         let content = std::fs::read_to_string(&path)?;
         match serde_json::from_str::<PlayerProfile>(&content) {
-            Ok(profile) => Ok(profile),
+            Ok(mut profile) => {
+                profile.migrate();
+                Ok(profile)
+            }
             Err(e) => {
                 // Back up corrupted file
                 let backup = athena_dir().join("profile.json.bak");

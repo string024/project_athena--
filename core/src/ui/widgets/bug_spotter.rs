@@ -41,6 +41,14 @@ pub fn render_bug_spotter(f: &mut Frame, area: Rect, state: &BugSpotterState) {
     let inner = block.inner(area);
     f.render_widget(block, area);
 
+    // Calculate scroll offset to keep cursor visible
+    let visible_lines = inner.height as usize;
+    let scroll_offset = if state.cursor >= visible_lines {
+        state.cursor - visible_lines + 1
+    } else {
+        0
+    };
+
     let lines: Vec<Line> = state.lines.iter().enumerate().map(|(i, line)| {
         let is_cursor = i == state.cursor;
         let is_marked = state.marked[i];
@@ -71,6 +79,6 @@ pub fn render_bug_spotter(f: &mut Frame, area: Rect, state: &BugSpotterState) {
         ])
     }).collect();
 
-    let para = Paragraph::new(lines);
+    let para = Paragraph::new(lines).scroll((scroll_offset as u16, 0));
     f.render_widget(para, inner);
 }

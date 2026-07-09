@@ -3,7 +3,6 @@ use crate::ui::widgets::{
     bug_spotter::BugSpotterState, code_editor::CodeEditorState, mcq::McqState,
     ordering::OrderingState, text_input::TextInputState,
 };
-use rand::seq::SliceRandom;
 
 pub struct MainMenuState {
     pub selected: usize,
@@ -168,10 +167,7 @@ pub fn widget_for_question(q: &Question) -> WidgetState {
         ChallengeType::BugSpot => WidgetState::BugSpotter(BugSpotterState::new(&q.code)),
         ChallengeType::Ordering => {
             let lines: Vec<String> = q.code.lines().map(|l| l.to_string()).collect();
-            let mut shuffled = lines;
-            let mut rng = rand::thread_rng();
-            shuffled.shuffle(&mut rng);
-            WidgetState::Ordering(OrderingState::new(shuffled))
+            WidgetState::Ordering(OrderingState::new(lines))
         }
     }
 }

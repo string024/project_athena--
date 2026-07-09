@@ -1,5 +1,6 @@
 use ratatui::prelude::*;
 use ratatui::widgets::*;
+use rand::seq::SliceRandom;
 use crate::ui::theme::Theme;
 
 pub struct OrderingState {
@@ -9,8 +10,11 @@ pub struct OrderingState {
 }
 
 impl OrderingState {
+    /// Takes lines in their CORRECT order, assigns original indices, then shuffles.
+    /// This way `current_order()` returning [0, 1, 2, ...] means "restored to correct order".
     pub fn new(lines: Vec<String>) -> Self {
-        let indexed: Vec<(usize, String)> = lines.into_iter().enumerate().collect();
+        let mut indexed: Vec<(usize, String)> = lines.into_iter().enumerate().collect();
+        indexed.shuffle(&mut rand::thread_rng());
         Self { lines: indexed, cursor: 0, submitted: false }
     }
 

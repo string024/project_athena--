@@ -80,7 +80,7 @@ impl Session {
         let question = self.questions[self.current_index].clone();
         let is_mastered = self.mastered_question_ids.contains(&question.id);
 
-        let (correct, canonical) = evaluator::evaluate(&question, &submission);
+        let (correct, canonical, ordering_user, ordering_correct) = evaluator::evaluate(&question, &submission);
         let score_event = self.scorer.score(correct, self.used_hint, time_taken, is_mastered);
 
         let result = AnswerResult {
@@ -88,6 +88,8 @@ impl Session {
             canonical_answer: canonical,
             explanation: question.explanation.clone(),
             xp_earned: score_event.xp_earned,
+            ordering_user_lines: ordering_user,
+            ordering_correct_lines: ordering_correct,
         };
 
         self.answers.push(AnsweredQuestion {
@@ -134,7 +136,7 @@ impl Session {
     pub fn apply_to_profile(&self, profile: &mut PlayerProfile) {
         let summary = self.summary();
         profile.total_xp += summary.total_xp.max(0) as u64;
-        profile.total_questions_answered += summary.new_questions as u64;
+        profile.total_submissions += summary.new_questions as u64;
         profile.total_correct += summary.new_correct as u64;
 
         // Update language progress
@@ -152,10 +154,26 @@ impl Session {
             if !topic.seen.contains(&answered.question.id) {
                 topic.seen.push(answered.question.id.clone());
             }
-            if !answered.result.correct && !topic.wrong.contains(&answered.question.id) {
-                topic.wrong.push(answered.question.id.clone());
-            } else if answered.result.correct {
+
+            // Update per-question attempt count
+            let is_already_solved = topic.solved.contains(&answered.question.id);
+            if !is_already_solved {
+                let current_attempts = topic.attempts.entry(answered.question.id.clone()).or_insert(0);
+                *current_attempts += 1;
+            }
+
+            if answered.result.correct {
+                if !topic.solved.contains(&answered.question.id) {
+                    topic.solved.push(answered.question.id.clone());
+                }
                 topic.wrong.retain(|id| id != &answered.question.id);
+            } else {
+                // Only mark as wrong if it has never been solved
+                if !topic.solved.contains(&answered.question.id) {
+                    if !topic.wrong.contains(&answered.question.id) {
+                        topic.wrong.push(answered.question.id.clone());
+                    }
+                }
             }
         }
 

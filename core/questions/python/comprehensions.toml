@@ -1,5 +1,7 @@
 schema_version = 1
 
+# ── comprehensions ─────────────────────────────────────────────
+
 [[questions]]
 id         = "py-comprehensions-001"
 language   = "python"
@@ -62,6 +64,63 @@ explanation = "set() with a generator expression creates a set of unique values.
 tags       = ["set_comprehension"]
 
 [[questions]]
+id         = "py-comprehensions-005"
+language   = "python"
+topic      = "comprehensions"
+difficulty = 2
+type       = "bug_spot"
+question   = "Find the line(s) with bugs in this list comprehension code."
+code       = """
+numbers = [1, 2, 3, 4, 5]
+squared = [x**2 for x in numbers]
+filtered = [x for x in squared if x > 10]
+result = {x: x*2 for x in filtered}
+total = sum(result)
+"""
+answer     = [5]
+hint       = "Can you sum a dictionary directly?"
+explanation = "Line 5 tries to sum a dictionary. sum(result) sums the keys by default but the intent is ambiguous. Use sum(result.values()) to sum values, or sum(result.keys()) to sum keys explicitly."
+tags       = ["list_comprehension", "dict", "bug"]
+
+[[questions]]
+id         = "py-comprehensions-006"
+language   = "python"
+topic      = "comprehensions"
+difficulty = 2
+type       = "code_completion"
+question   = "Complete the list comprehension to flatten a 2D list."
+code       = """
+matrix = [[1, 2], [3, 4], [5, 6]]
+flat = _____
+print(flat)  # [1, 2, 3, 4, 5, 6]
+"""
+answer     = "[x for row in matrix for x in row]"
+accepted_answers = ["[x for row in matrix for x in row]", "[item for row in matrix for item in row]", "[elem for row in matrix for elem in row]", "[i for row in matrix for i in row]"]
+hint       = "You need a nested for loop inside the comprehension."
+explanation = "A nested list comprehension [x for row in matrix for x in row] iterates each row, then each element in that row, flattening the 2D list into 1D."
+tags       = ["list_comprehension", "flatten", "nested"]
+
+[[questions]]
+id         = "py-comprehensions-007"
+language   = "python"
+topic      = "comprehensions"
+difficulty = 2
+type       = "ordering"
+question   = "Arrange the lines to build a list of even squares from 1 to 10."
+code       = """
+numbers = range(1, 11)
+squares = [x**2 for x in numbers]
+even_squares = [s for s in squares if s % 2 == 0]
+print(even_squares)
+"""
+answer     = [0, 1, 2, 3]
+hint       = "First define the range, then compute squares, then filter."
+explanation = "The correct order: define the range → compute all squares → filter for even ones → print the result."
+tags       = ["list_comprehension", "ordering"]
+
+# ── decorators ─────────────────────────────────────────────────
+
+[[questions]]
 id         = "py-decorators-001"
 language   = "python"
 topic      = "decorators"
@@ -99,6 +158,76 @@ explanation = "The @double decorator wraps five(), so calling five() actually ca
 tags       = ["decorator", "wrapper"]
 
 [[questions]]
+id         = "py-decorators-003"
+language   = "python"
+topic      = "decorators"
+difficulty = 2
+type       = "bug_spot"
+question   = "Find the bug in this decorator implementation."
+code       = """
+def logger(func):
+    def wrapper(*args, **kwargs):
+        print(f"Calling {func.__name__}")
+        result = func(*args, **kwargs)
+        return result
+    return func
+
+@logger
+def add(a, b):
+    return a + b
+"""
+answer     = [6]
+hint       = "What should the decorator return — the original function or the wrapper?"
+explanation = "Line 6 returns 'func' instead of 'wrapper'. The decorator should return the wrapper function so that calls are intercepted. Returning func means the decorator does nothing."
+tags       = ["decorator", "bug"]
+
+[[questions]]
+id         = "py-decorators-004"
+language   = "python"
+topic      = "decorators"
+difficulty = 2
+type       = "code_completion"
+question   = "Complete the decorator to make it preserve the original function's name and docstring."
+code       = """
+import functools
+
+def my_decorator(func):
+    _____
+    def wrapper(*args, **kwargs):
+        return func(*args, **kwargs)
+    return wrapper
+"""
+answer     = "@functools.wraps(func)"
+accepted_answers = ["@functools.wraps(func)", "functools.wraps(func)"]
+hint       = "functools has a decorator for this exact purpose."
+explanation = "@functools.wraps(func) copies the original function's metadata (like __name__ and __doc__) to the wrapper function."
+tags       = ["decorator", "functools", "wraps"]
+
+[[questions]]
+id         = "py-decorators-005"
+language   = "python"
+topic      = "decorators"
+difficulty = 2
+type       = "ordering"
+question   = "Arrange the lines to create a timing decorator."
+code       = """
+import time
+def timer(func):
+    def wrapper(*args, **kwargs):
+        start = time.time()
+        result = func(*args, **kwargs)
+        print(f"Took {time.time() - start:.2f}s")
+        return result
+    return wrapper
+"""
+answer     = [0, 1, 2, 3, 4, 5, 6, 7]
+hint       = "Import first, then define the decorator with its nested wrapper."
+explanation = "The correct order: import time → define decorator → define wrapper → record start time → call function → print elapsed → return result → return wrapper."
+tags       = ["decorator", "timing", "ordering"]
+
+# ── dynamic_typing ─────────────────────────────────────────────
+
+[[questions]]
 id         = "py-dynamic-001"
 language   = "python"
 topic      = "dynamic_typing"
@@ -114,3 +243,77 @@ answer     = "str"
 hint       = "Variables can be reassigned to different types."
 explanation = "Python is dynamically typed — x is first an int, then rebound to a str. type(x).__name__ gives 'str'."
 tags       = ["dynamic_typing", "type"]
+
+[[questions]]
+id         = "py-dynamic-002"
+language   = "python"
+topic      = "dynamic_typing"
+difficulty = 1
+type       = "fill_blank"
+question   = "What built-in function checks an object's type at runtime?"
+code       = "print(_____(42).__name__)"
+answer     = "type"
+case_sensitive = true
+accepted_aliases = []
+hint       = "It returns the class of an object."
+explanation = "type() returns the type/class of an object. type(42) returns <class 'int'> and .__name__ gives 'int'."
+tags       = ["dynamic_typing", "type"]
+
+[[questions]]
+id         = "py-dynamic-003"
+language   = "python"
+topic      = "dynamic_typing"
+difficulty = 2
+type       = "code_completion"
+question   = "Complete the function to safely convert a value to int, returning a default on failure."
+code       = """
+def safe_int(value, default=0):
+    try:
+        _____
+    except (ValueError, TypeError):
+        return default
+"""
+answer     = "return int(value)"
+accepted_answers = ["return int(value)", "return int(value)"]
+hint       = "Use the int() constructor inside a try block."
+explanation = "int(value) attempts the conversion, and the except clause handles invalid inputs like 'hello' or None."
+tags       = ["dynamic_typing", "error_handling"]
+
+[[questions]]
+id         = "py-dynamic-004"
+language   = "python"
+topic      = "dynamic_typing"
+difficulty = 1
+type       = "bug_spot"
+question   = "Find the type error bug."
+code       = """
+age = input("Enter age: ")
+next_year = age + 1
+print(f"Next year you'll be {next_year}")
+"""
+answer     = [2]
+hint       = "What type does input() return?"
+explanation = "Line 2 tries to add an int (1) to a string (input always returns str). Fix: next_year = int(age) + 1."
+tags       = ["dynamic_typing", "input", "bug"]
+
+[[questions]]
+id         = "py-dynamic-005"
+language   = "python"
+topic      = "dynamic_typing"
+difficulty = 2
+type       = "ordering"
+question   = "Arrange the lines to demonstrate duck typing with a protocol."
+code       = """
+class Duck:
+    def quack(self):
+        print("Quack!")
+class Person:
+    def quack(self):
+        print("I'm quacking like a duck!")
+def make_it_quack(thing):
+    thing.quack()
+"""
+answer     = [0, 1, 2, 3, 4, 5, 6, 7]
+hint       = "Define both classes first, then the function that uses duck typing."
+explanation = "In duck typing, make_it_quack works with any object that has a quack() method — it doesn't care about the type."
+tags       = ["dynamic_typing", "duck_typing", "ordering"]

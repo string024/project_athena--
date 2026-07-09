@@ -1,5 +1,7 @@
 schema_version = 1
 
+# ── pointers ───────────────────────────────────────────────────
+
 [[questions]]
 id         = "cpp-pointers-001"
 language   = "cpp"
@@ -45,6 +47,83 @@ explanation = "A dangling pointer points to memory that has been freed or gone o
 tags       = ["dangling_pointer", "memory"]
 
 [[questions]]
+id         = "cpp-pointers-004"
+language   = "cpp"
+topic      = "pointers"
+difficulty = 2
+type       = "fill_blank"
+question   = "What value should you assign to a pointer to indicate it points to nothing?"
+code       = "int* p = _____;"
+answer     = "nullptr"
+case_sensitive = true
+accepted_aliases = ["NULL", "0"]
+hint       = "Modern C++ has a keyword for this."
+explanation = "nullptr is the modern C++ null pointer literal (since C++11). It's type-safe unlike NULL or 0."
+tags       = ["pointer", "nullptr"]
+
+[[questions]]
+id         = "cpp-pointers-005"
+language   = "cpp"
+topic      = "pointers"
+difficulty = 2
+type       = "bug_spot"
+question   = "Find the memory bug in this code."
+code       = """
+int* createArray() {
+    int arr[5] = {1, 2, 3, 4, 5};
+    return arr;
+}
+int main() {
+    int* data = createArray();
+    std::cout << data[0];
+}
+"""
+answer     = [3]
+hint       = "What happens to local arrays when a function returns?"
+explanation = "Line 3 returns a pointer to a local array 'arr' that is destroyed when the function returns. This creates a dangling pointer. Use new[] or std::vector instead."
+tags       = ["pointer", "dangling", "bug"]
+
+[[questions]]
+id         = "cpp-pointers-006"
+language   = "cpp"
+topic      = "pointers"
+difficulty = 2
+type       = "code_completion"
+question   = "Complete the code to dynamically allocate an array of 10 integers."
+code       = """
+int* arr = _____;
+for (int i = 0; i < 10; i++) {
+    arr[i] = i * i;
+}
+delete[] arr;
+"""
+answer     = "new int[10]"
+accepted_answers = ["new int[10]", "new int[10]()", "new int[10]{}"]
+hint       = "Use the 'new' keyword with array syntax."
+explanation = "new int[10] allocates an array of 10 ints on the heap. Always pair new[] with delete[] to avoid memory leaks."
+tags       = ["pointer", "dynamic_allocation"]
+
+[[questions]]
+id         = "cpp-pointers-007"
+language   = "cpp"
+topic      = "pointers"
+difficulty = 2
+type       = "ordering"
+question   = "Arrange the lines to safely allocate, use, and free dynamic memory."
+code       = """
+int* ptr = new int(42);
+std::cout << *ptr << std::endl;
+delete ptr;
+ptr = nullptr;
+"""
+answer     = [0, 1, 2, 3]
+hint       = "Allocate first, use, then free, then nullify."
+explanation = "The safe pattern: allocate with new → use the pointer → delete to free → set to nullptr to prevent dangling access."
+tags       = ["pointer", "memory_management", "ordering"]
+
+# ── raii ───────────────────────────────────────────────────────
+
+[[questions]]
 id         = "cpp-raii-001"
 language   = "cpp"
 topic      = "raii"
@@ -73,6 +152,85 @@ explanation = "std::unique_ptr provides exclusive ownership — only one unique_
 tags       = ["unique_ptr", "smart_pointer"]
 
 [[questions]]
+id         = "cpp-raii-003"
+language   = "cpp"
+topic      = "raii"
+difficulty = 2
+type       = "output"
+question   = "What does this print?"
+code       = """
+auto ptr = std::make_unique<int>(99);
+std::cout << *ptr;
+"""
+answer     = "99"
+hint       = "make_unique creates a unique_ptr initialized with the given value."
+explanation = "std::make_unique<int>(99) creates a unique_ptr to a heap-allocated int with value 99. Dereferencing with *ptr gives 99."
+tags       = ["unique_ptr", "smart_pointer"]
+
+[[questions]]
+id         = "cpp-raii-004"
+language   = "cpp"
+topic      = "raii"
+difficulty = 2
+type       = "bug_spot"
+question   = "Find the RAII violation bug."
+code       = """
+void process() {
+    int* data = new int[100];
+    if (data[0] == 0) {
+        return;
+    }
+    doWork(data);
+    delete[] data;
+}
+"""
+answer     = [4]
+hint       = "What happens to the allocated memory if the early return is taken?"
+explanation = "Line 4's early return skips the delete[] on line 7, causing a memory leak. Use std::unique_ptr or std::vector to ensure automatic cleanup regardless of return path."
+tags       = ["raii", "memory_leak", "bug"]
+
+[[questions]]
+id         = "cpp-raii-005"
+language   = "cpp"
+topic      = "raii"
+difficulty = 2
+type       = "code_completion"
+question   = "Complete the code to transfer ownership of a unique_ptr."
+code       = """
+auto ptr1 = std::make_unique<std::string>("hello");
+auto ptr2 = _____;
+// ptr1 is now null, ptr2 owns the string
+"""
+answer     = "std::move(ptr1)"
+accepted_answers = ["std::move(ptr1)"]
+hint       = "unique_ptr can't be copied, only moved."
+explanation = "std::move(ptr1) transfers ownership from ptr1 to ptr2. After the move, ptr1 is null and ptr2 owns the string."
+tags       = ["unique_ptr", "move_semantics"]
+
+[[questions]]
+id         = "cpp-raii-006"
+language   = "cpp"
+topic      = "raii"
+difficulty = 2
+type       = "ordering"
+question   = "Arrange the lines to demonstrate RAII with a file handler class."
+code       = """
+class FileHandler {
+public:
+    FileHandler(const std::string& name) : file(name) {}
+    ~FileHandler() { if (file.is_open()) file.close(); }
+private:
+    std::fstream file;
+};
+"""
+answer     = [0, 1, 2, 3, 4, 5, 6]
+hint       = "Class declaration, then public methods, then private members."
+explanation = "RAII class: constructor acquires the resource (opens file), destructor releases it (closes file). The resource lifetime is tied to the object."
+tags       = ["raii", "destructor", "ordering"]
+
+# ── templates ──────────────────────────────────────────────────
+
+[[questions]]
 id         = "cpp-templates-001"
 language   = "cpp"
 topic      = "templates"
@@ -88,6 +246,46 @@ explanation = "The 'template' keyword introduces a template declaration. <typena
 tags       = ["template", "generic"]
 
 [[questions]]
+id         = "cpp-templates-002"
+language   = "cpp"
+topic      = "templates"
+difficulty = 2
+type       = "output"
+question   = "What does this print?"
+code       = """
+template<typename T>
+T add(T a, T b) { return a + b; }
+
+std::cout << add(3, 4);
+"""
+answer     = "7"
+hint       = "The compiler deduces T as int from the arguments."
+explanation = "Template argument deduction determines T = int from the arguments 3 and 4. add<int>(3, 4) returns 3 + 4 = 7."
+tags       = ["template", "deduction"]
+
+[[questions]]
+id         = "cpp-templates-003"
+language   = "cpp"
+topic      = "templates"
+difficulty = 2
+type       = "code_completion"
+question   = "Complete the template specialization for std::string."
+code       = """
+template<typename T>
+T getDefault() { return T(); }
+
+_____
+std::string getDefault<std::string>() { return "N/A"; }
+"""
+answer     = "template<>"
+accepted_answers = ["template<>", "template <>"]
+hint       = "Specializations use an empty template parameter list."
+explanation = "template<> before the function indicates a full template specialization. It provides a specific implementation for std::string."
+tags       = ["template", "specialization"]
+
+# ── stl_containers ─────────────────────────────────────────────
+
+[[questions]]
 id         = "cpp-stl-001"
 language   = "cpp"
 topic      = "stl_containers"
@@ -99,3 +297,43 @@ answer     = 0
 hint       = "Think hash table vs. tree."
 explanation = "std::unordered_map uses a hash table for O(1) average lookup. std::map uses a red-black tree for O(log n) lookup."
 tags       = ["stl", "unordered_map", "complexity"]
+
+[[questions]]
+id         = "cpp-stl-002"
+language   = "cpp"
+topic      = "stl_containers"
+difficulty = 2
+type       = "bug_spot"
+question   = "Find the bug when modifying a container during iteration."
+code       = """
+std::vector<int> nums = {1, 2, 3, 4, 5};
+for (auto it = nums.begin(); it != nums.end(); ++it) {
+    if (*it % 2 == 0) {
+        nums.erase(it);
+    }
+}
+"""
+answer     = [4]
+hint       = "What happens to the iterator after erasing an element?"
+explanation = "Line 4 erases an element but doesn't update the iterator. After erase(), 'it' is invalidated. Fix: it = nums.erase(it) returns the next valid iterator."
+tags       = ["stl", "iterator", "bug"]
+
+[[questions]]
+id         = "cpp-stl-002b"
+language   = "cpp"
+topic      = "stl_containers"
+difficulty = 2
+type       = "ordering"
+question   = "Arrange the lines to safely remove even numbers from a vector."
+code       = """
+std::vector<int> v = {1, 2, 3, 4, 5};
+auto it = v.begin();
+while (it != v.end()) {
+    if (*it % 2 == 0) it = v.erase(it);
+    else ++it;
+}
+"""
+answer     = [0, 1, 2, 3, 4, 5]
+hint       = "Initialize the vector, then iterate with proper erase handling."
+explanation = "When erasing, use the iterator returned by erase() instead of incrementing. Only increment when not erasing."
+tags       = ["stl", "erase", "ordering"]

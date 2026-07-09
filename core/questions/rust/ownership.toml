@@ -1,5 +1,7 @@
 schema_version = 1
 
+# ── ownership ──────────────────────────────────────────────────
+
 [[questions]]
 id         = "rs-ownership-001"
 language   = "rust"
@@ -100,3 +102,187 @@ accepted_aliases = ["& "]
 hint       = "Use a reference to borrow."
 explanation = "The & symbol creates a reference, allowing the function to use the value without taking ownership. This is called borrowing."
 tags       = ["borrowing", "references"]
+
+[[questions]]
+id         = "rs-ownership-007"
+language   = "rust"
+topic      = "ownership"
+difficulty = 2
+type       = "code_completion"
+question   = "Complete the function signature to accept a mutable reference to a String."
+code       = """
+fn append_world(s: _____) {
+    s.push_str(", world!");
+}
+"""
+answer     = "&mut String"
+accepted_answers = ["&mut String", "&mut String"]
+hint       = "You need both a reference and mutability."
+explanation = "&mut String creates a mutable reference, allowing the function to modify the String without taking ownership."
+tags       = ["ownership", "mutable_reference"]
+
+[[questions]]
+id         = "rs-ownership-008"
+language   = "rust"
+topic      = "ownership"
+difficulty = 2
+type       = "ordering"
+question   = "Arrange the lines to correctly use ownership with a function that returns the value back."
+code       = """
+fn main() {
+    let s1 = String::from("hello");
+    let s2 = takes_and_gives_back(s1);
+    println!("{}", s2);
+}
+fn takes_and_gives_back(s: String) -> String {
+    s
+}
+"""
+answer     = [0, 1, 2, 3, 4, 5, 6, 7]
+hint       = "Define main first, then the helper function that returns ownership."
+explanation = "The function takes ownership of s and returns it, transferring ownership to s2. This pattern lets you use the value after the function call."
+tags       = ["ownership", "return", "ordering"]
+
+# ── traits ─────────────────────────────────────────────────────
+
+[[questions]]
+id         = "rs-traits-001"
+language   = "rust"
+topic      = "traits"
+difficulty = 1
+type       = "mcq"
+question   = "What keyword is used to define a trait in Rust?"
+options    = ["trait", "interface", "class", "impl"]
+answer     = 0
+hint       = "It's a Rust-specific keyword."
+explanation = "Rust uses the 'trait' keyword to define shared behavior, similar to interfaces in other languages."
+tags       = ["trait", "syntax"]
+
+[[questions]]
+id         = "rs-traits-002"
+language   = "rust"
+topic      = "traits"
+difficulty = 2
+type       = "fill_blank"
+question   = "Complete the trait bound syntax."
+code       = "fn print_it<T: _____>(item: T) {"
+answer     = "Display"
+case_sensitive = true
+accepted_aliases = ["std::fmt::Display"]
+hint       = "Which trait allows formatting with {}?"
+explanation = "The Display trait enables formatting with {} in println! and format! macros."
+tags       = ["display", "trait_bounds"]
+
+[[questions]]
+id         = "rs-traits-003"
+language   = "rust"
+topic      = "traits"
+difficulty = 1
+type       = "mcq"
+question   = "What does #[derive(Debug)] do?"
+options    = ["Auto-implements the Debug trait for the type", "Creates a debug build", "Enables debug logging", "Adds breakpoints"]
+answer     = 0
+hint       = "derive is for automatic trait implementation."
+explanation = "#[derive(Debug)] automatically generates an implementation of the Debug trait, allowing the type to be printed with {:?}."
+tags       = ["derive", "debug"]
+
+[[questions]]
+id         = "rs-traits-004"
+language   = "rust"
+topic      = "traits"
+difficulty = 2
+type       = "output"
+question   = "What does this print?"
+code       = """
+trait Greet {
+    fn hello(&self) -> String;
+}
+
+struct Dog;
+
+impl Greet for Dog {
+    fn hello(&self) -> String {
+        String::from("Woof!")
+    }
+}
+
+let d = Dog;
+println!("{}", d.hello());
+"""
+answer     = "Woof!"
+hint       = "The Dog struct implements the Greet trait."
+explanation = "Dog implements the Greet trait with hello() returning 'Woof!'. Calling d.hello() dispatches to that implementation."
+tags       = ["trait", "impl"]
+
+[[questions]]
+id         = "rs-traits-005"
+language   = "rust"
+topic      = "traits"
+difficulty = 2
+type       = "bug_spot"
+question   = "Find the bug in this trait implementation."
+code       = """
+trait Area {
+    fn area(&self) -> f64;
+}
+
+struct Circle {
+    radius: f64,
+}
+
+impl Area for Circle {
+    fn area(self) -> f64 {
+        3.14159 * self.radius * self.radius
+    }
+}
+"""
+answer     = [10]
+hint       = "Compare the method signature in the trait vs the impl."
+explanation = "Line 10 uses 'self' (by value) instead of '&self' (by reference). The impl signature must match the trait definition exactly, which requires &self."
+tags       = ["trait", "impl", "bug"]
+
+[[questions]]
+id         = "rs-traits-006"
+language   = "rust"
+topic      = "traits"
+difficulty = 2
+type       = "code_completion"
+question   = "Complete the where clause to require both Display and Debug traits."
+code       = """
+fn log_item<T>(item: T)
+where
+    _____
+{
+    println!("Debug: {:?}, Display: {}", item, item);
+}
+"""
+answer     = "T: std::fmt::Display + std::fmt::Debug"
+accepted_answers = ["T: std::fmt::Display + std::fmt::Debug", "T: Display + Debug", "T: std::fmt::Debug + std::fmt::Display", "T: Debug + Display"]
+hint       = "Use + to combine multiple trait bounds."
+explanation = "Multiple trait bounds are combined with +. The where clause T: Display + Debug requires T to implement both traits."
+tags       = ["trait_bounds", "where_clause"]
+
+[[questions]]
+id         = "rs-traits-007"
+language   = "rust"
+topic      = "traits"
+difficulty = 2
+type       = "ordering"
+question   = "Arrange the lines to define a trait and implement it for a struct."
+code       = """
+trait Describable {
+    fn describe(&self) -> String;
+}
+struct Cat {
+    name: String,
+}
+impl Describable for Cat {
+    fn describe(&self) -> String {
+        format!("A cat named {}", self.name)
+    }
+}
+"""
+answer     = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+hint       = "Define the trait first, then the struct, then the impl block."
+explanation = "The correct order: define the trait → define the struct → implement the trait for the struct with the method body."
+tags       = ["trait", "impl", "ordering"]

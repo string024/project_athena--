@@ -1,5 +1,7 @@
 schema_version = 1
 
+# ── closures ───────────────────────────────────────────────────
+
 [[questions]]
 id         = "js-closures-001"
 language   = "javascript"
@@ -39,6 +41,90 @@ explanation = "The returned function closes over 'count'. Each call increments t
 tags       = ["closure", "counter"]
 
 [[questions]]
+id         = "js-closures-003"
+language   = "javascript"
+topic      = "closures"
+difficulty = 2
+type       = "bug_spot"
+question   = "Find the bug in this closure-based private counter."
+code       = """
+function createCounter() {
+  let count = 0;
+  return {
+    increment: () => count++,
+    getCount: () => count,
+    reset: () => count = 0,
+  };
+}
+const c = createCounter();
+c.increment();
+c.increment();
+console.log(c.count);
+"""
+answer     = [12]
+hint       = "How do you access the count — directly or through a method?"
+explanation = "Line 12 accesses c.count which is undefined. The count variable is private via closure. You should use c.getCount() instead."
+tags       = ["closure", "encapsulation", "bug"]
+
+[[questions]]
+id         = "js-closures-004"
+language   = "javascript"
+topic      = "closures"
+difficulty = 2
+type       = "code_completion"
+question   = "Complete the closure to create a multiplier factory."
+code       = """
+function multiplier(factor) {
+  return _____;
+}
+const double = multiplier(2);
+console.log(double(5));  // 10
+"""
+answer     = "(x) => x * factor"
+accepted_answers = ["(x) => x * factor", "function(x) { return x * factor; }", "(x) => factor * x", "x => x * factor", "x => factor * x"]
+hint       = "Return a function that uses factor from the outer scope."
+explanation = "The returned arrow function closes over 'factor'. When called with 5, it returns 5 * 2 = 10."
+tags       = ["closure", "factory", "arrow_function"]
+
+[[questions]]
+id         = "js-closures-005"
+language   = "javascript"
+topic      = "closures"
+difficulty = 2
+type       = "ordering"
+question   = "Arrange the lines to create a closure-based logger with prefix."
+code       = """
+function createLogger(prefix) {
+  return function(message) {
+    console.log(`[${prefix}] ${message}`);
+  };
+}
+const warn = createLogger("WARN");
+warn("Low memory");
+"""
+answer     = [0, 1, 2, 3, 4, 5, 6]
+hint       = "Define the factory function first, then use it."
+explanation = "createLogger returns a function that closes over 'prefix'. Calling warn('Low memory') prints '[WARN] Low memory'."
+tags       = ["closure", "factory", "ordering"]
+
+[[questions]]
+id         = "js-closures-006"
+language   = "javascript"
+topic      = "closures"
+difficulty = 2
+type       = "fill_blank"
+question   = "Complete the IIFE (Immediately Invoked Function Expression) syntax."
+code       = "const result = _____(function() { return 42; })();"
+answer     = ""
+case_sensitive = true
+accepted_aliases = ["("]
+hint       = "IIFEs wrap the function in parentheses."
+explanation = "An IIFE wraps a function expression in parentheses and immediately invokes it: (function() { ... })(). This was the answer is an opening paren, but the outer parens are already shown."
+tags       = ["closure", "iife"]
+
+# ── hoisting ───────────────────────────────────────────────────
+
+[[questions]]
 id         = "js-hoisting-001"
 language   = "javascript"
 topic      = "hoisting"
@@ -68,6 +154,46 @@ explanation = "let and const declarations are hoisted but not initialized. Acces
 tags       = ["hoisting", "let", "tdz"]
 
 [[questions]]
+id         = "js-hoisting-003"
+language   = "javascript"
+topic      = "hoisting"
+difficulty = 2
+type       = "bug_spot"
+question   = "Find the hoisting bug."
+code       = """
+function greet() {
+  console.log(message);
+  let message = "Hello!";
+  return message;
+}
+greet();
+"""
+answer     = [2]
+hint       = "What happens when you use a let variable before declaring it?"
+explanation = "Line 2 accesses 'message' before its let declaration on line 3. This causes a ReferenceError due to the temporal dead zone. Use var or move the declaration above the console.log."
+tags       = ["hoisting", "tdz", "bug"]
+
+[[questions]]
+id         = "js-hoisting-004"
+language   = "javascript"
+topic      = "hoisting"
+difficulty = 2
+type       = "ordering"
+question   = "Arrange the lines to show how var hoisting works internally."
+code       = """
+var x;
+console.log(x);
+x = 5;
+console.log(x);
+"""
+answer     = [0, 1, 2, 3]
+hint       = "var declarations are moved to the top, assignments stay in place."
+explanation = "The JS engine hoists 'var x' to the top. First console.log prints undefined, then x is assigned 5, and the second console.log prints 5."
+tags       = ["hoisting", "var", "ordering"]
+
+# ── type_coercion ──────────────────────────────────────────────
+
+[[questions]]
 id         = "js-coercion-001"
 language   = "javascript"
 topic      = "type_coercion"
@@ -85,6 +211,41 @@ explanation = "The + operator with a string triggers string concatenation ('5' +
 tags       = ["coercion", "operators"]
 
 [[questions]]
+id         = "js-coercion-002"
+language   = "javascript"
+topic      = "type_coercion"
+difficulty = 2
+type       = "fill_blank"
+question   = "Which operator checks for strict equality (value AND type)?"
+code       = "if (x _____ y) { /* same type and value */ }"
+answer     = "==="
+case_sensitive = true
+accepted_aliases = []
+hint       = "It's like == but stricter."
+explanation = "The === operator (strict equality) checks both value and type without coercion. '5' === 5 is false, while '5' == 5 is true."
+tags       = ["coercion", "equality"]
+
+[[questions]]
+id         = "js-coercion-003"
+language   = "javascript"
+topic      = "type_coercion"
+difficulty = 2
+type       = "code_completion"
+question   = "Complete the line to explicitly convert a string to a number."
+code       = """
+const input = "42";
+const num = _____;
+console.log(typeof num);  // "number"
+"""
+answer     = "Number(input)"
+accepted_answers = ["Number(input)", "parseInt(input)", "+input", "parseFloat(input)", "parseInt(input, 10)"]
+hint       = "There are several ways to convert strings to numbers in JS."
+explanation = "Number(input), parseInt(input), parseFloat(input), or the unary +input all convert strings to numbers explicitly."
+tags       = ["coercion", "conversion"]
+
+# ── es6_features ───────────────────────────────────────────────
+
+[[questions]]
 id         = "js-es6-001"
 language   = "javascript"
 topic      = "es6_features"
@@ -100,6 +261,26 @@ explanation = "Object destructuring extracts properties from an object into indi
 tags       = ["destructuring", "es6"]
 
 [[questions]]
+id         = "js-es6-002"
+language   = "javascript"
+topic      = "es6_features"
+difficulty = 2
+type       = "bug_spot"
+question   = "Find the bug in this ES6 code."
+code       = """
+const user = { name: "Alice", age: 30 };
+const { name, age } = user;
+name = "Bob";
+console.log(name);
+"""
+answer     = [3]
+hint       = "What keyword was used to declare 'name'?"
+explanation = "Line 3 tries to reassign 'name' which was declared with const via destructuring. const variables cannot be reassigned. Use let instead."
+tags       = ["destructuring", "const", "bug"]
+
+# ── async_await ────────────────────────────────────────────────
+
+[[questions]]
 id         = "js-async-001"
 language   = "javascript"
 topic      = "async_await"
@@ -111,3 +292,46 @@ answer     = 0
 hint       = "It works with Promises."
 explanation = "await pauses the async function execution until the Promise resolves, then returns the resolved value. It does NOT block the event loop — other code can still run."
 tags       = ["async", "await", "promise"]
+
+[[questions]]
+id         = "js-async-002"
+language   = "javascript"
+topic      = "async_await"
+difficulty = 2
+type       = "ordering"
+question   = "Arrange the lines to create an async function that fetches and processes data."
+code       = """
+async function getData(url) {
+  const response = await fetch(url);
+  const data = await response.json();
+  return data;
+}
+"""
+answer     = [0, 1, 2, 3, 4]
+hint       = "First fetch, then parse the response, then return."
+explanation = "The correct order: declare async function → await fetch → await json parsing → return the data → close function."
+tags       = ["async", "fetch", "ordering"]
+
+[[questions]]
+id         = "js-async-003"
+language   = "javascript"
+topic      = "async_await"
+difficulty = 2
+type       = "code_completion"
+question   = "Complete the error handling for this async function."
+code       = """
+async function safeFetch(url) {
+  try {
+    const res = await fetch(url);
+    return await res.json();
+  } _____ {
+    console.error("Fetch failed:", err);
+    return null;
+  }
+}
+"""
+answer     = "catch (err)"
+accepted_answers = ["catch (err)", "catch(err)", "catch (error)", "catch(error)", "catch (e)", "catch(e)"]
+hint       = "What follows a try block to handle errors?"
+explanation = "catch (err) captures any error thrown in the try block, including network failures and JSON parsing errors."
+tags       = ["async", "error_handling"]

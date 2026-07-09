@@ -1,8 +1,8 @@
 use crate::model::{Question, Submission, Answer, ChallengeType};
 
 /// Evaluate the user's submission against the question's answer key.
-/// Returns (correct, canonical_answer_string).
-pub fn evaluate(question: &Question, submission: &Submission) -> (bool, String) {
+/// Returns (correct, canonical_answer_string, ordering_user_lines, ordering_correct_lines).
+pub fn evaluate(question: &Question, submission: &Submission) -> (bool, String, Option<Vec<String>>, Option<Vec<String>>) {
     match (&question.challenge_type, submission) {
         // MCQ: compare selected index to answer index
         (ChallengeType::Mcq, Submission::SelectedIndex(idx)) => {
@@ -10,9 +10,9 @@ pub fn evaluate(question: &Question, submission: &Submission) -> (bool, String) 
                 let correct = idx == correct_idx;
                 let canonical = question.options.get(*correct_idx).cloned()
                     .unwrap_or_else(|| format!("Option {}", correct_idx));
-                (correct, canonical)
+                (correct, canonical, None, None)
             } else {
-                (false, "Invalid answer format".to_string())
+                (false, "Invalid answer format".to_string(), None, None)
             }
         }
 
@@ -23,9 +23,9 @@ pub fn evaluate(question: &Question, submission: &Submission) -> (bool, String) 
                 let matched = string_matches(user, correct, question.case_sensitive)
                     || question.accepted_aliases.iter()
                         .any(|alias| string_matches(user, alias, question.case_sensitive));
-                (matched, correct.clone())
+                (matched, correct.clone(), None, None)
             } else {
-                (false, "Invalid answer format".to_string())
+                (false, "Invalid answer format".to_string(), None, None)
             }
         }
 
@@ -37,9 +37,9 @@ pub fn evaluate(question: &Question, submission: &Submission) -> (bool, String) 
                 let matched = user == expected
                     || question.accepted_aliases.iter()
                         .any(|alias| normalize_whitespace(alias.trim()) == user);
-                (matched, correct.clone())
+                (matched, correct.clone(), None, None)
             } else {
-                (false, "Invalid answer format".to_string())
+                (false, "Invalid answer format".to_string(), None, None)
             }
         }
 
@@ -54,7 +54,7 @@ pub fn evaluate(question: &Question, submission: &Submission) -> (bool, String) 
                     if let Answer::Text(t) = &question.answer { t.clone() }
                     else { String::new() }
                 });
-            (matched, canonical)
+            (matched, canonical, None, None)
         }
 
         // Bug Spotter: compare marked line sets
@@ -68,24 +68,36 @@ pub fn evaluate(question: &Question, submission: &Submission) -> (bool, String) 
                 correct_sorted.dedup();
                 let correct = user_sorted == correct_sorted;
                 let canonical = format!("Lines: {:?}", correct_sorted);
-                (correct, canonical)
+                (correct, canonical, None, None)
             } else {
-                (false, "Invalid answer format".to_string())
+                (false, "Invalid answer format".to_string(), None, None)
             }
         }
 
-        // Code Ordering: compare submitted order
+        // Code Ordering: compare submitted order and provide code lines
         (ChallengeType::Ordering, Submission::LineOrder(order)) => {
             if let Answer::Lines(correct_order) = &question.answer {
                 let correct = order == correct_order;
-                let canonical = format!("Order: {:?}", correct_order);
-                (correct, canonical)
+                let code_lines: Vec<String> = question.code.lines().map(|l| l.to_string()).collect();
+
+                // Build user's submitted lines in their order
+                let user_lines: Vec<String> = order.iter()
+                    .map(|&idx| code_lines.get(idx).cloned().unwrap_or_else(|| format!("???")))
+                    .collect();
+
+                // Build correct lines in proper order
+                let correct_lines: Vec<String> = correct_order.iter()
+                    .map(|&idx| code_lines.get(idx).cloned().unwrap_or_else(|| format!("???")))
+                    .collect();
+
+                let canonical = "See correct order below".to_string();
+                (correct, canonical, Some(user_lines), Some(correct_lines))
             } else {
-                (false, "Invalid answer format".to_string())
+                (false, "Invalid answer format".to_string(), None, None)
             }
         }
 
-        _ => (false, "Mismatched challenge type and submission".to_string()),
+        _ => (false, "Mismatched challenge type and submission".to_string(), None, None),
     }
 }
 

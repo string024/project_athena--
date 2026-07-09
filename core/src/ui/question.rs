@@ -13,14 +13,15 @@ pub fn render_question_header(f: &mut Frame, area: Rect, session: &Session) {
     };
 
     // Calculate dynamic content height
-    let has_code = !question.code.is_empty();
+    // For Ordering questions, code block is hidden (it reveals the answer), so treat as no-code
+    let has_code = !question.code.is_empty() && question.challenge_type != ChallengeType::Ordering;
     let code_lines = if has_code { question.code.lines().count() } else { 0 };
     let code_height = if has_code { code_lines as u16 + 3 } else { 0 }; // +3 for border + padding
 
     let chunks = Layout::default()
         .direction(Direction::Vertical)
         .constraints([
-            Constraint::Length(1),              // Counter line
+            Constraint::Length(2),              // 2 lines of dual-column metadata
             Constraint::Length(1),              // Spacer
             Constraint::Length(2),              // Question text
             Constraint::Length(if has_code { 1 } else { 0 }),  // Spacer before code
@@ -29,14 +30,52 @@ pub fn render_question_header(f: &mut Frame, area: Rect, session: &Session) {
         ])
         .split(area);
 
-    // Counter: "Question 1/7"
-    let counter = Paragraph::new(Line::from(vec![
-        Span::styled(
-            format!("Question {}/{}", session.current_index + 1, session.total_questions()),
-            Style::default().fg(Color::Rgb(108, 112, 134)), // #6c7086
-        ),
-    ]));
-    f.render_widget(counter, chunks[0]);
+    // Row 1: ID (left) and Difficulty (right)
+    let left_1 = format!("ID: {}", question.id);
+    let right_1_prefix = "Difficulty: ";
+    let right_1_val = match question.difficulty {
+        1 => "●○○ Easy",
+        2 => "●●○ Medium",
+        _ => "●●● Hard",
+    };
+    let right_1_color = match question.difficulty {
+        1 => Color::Rgb(166, 227, 161),   // green
+        2 => Color::Rgb(249, 226, 175), // yellow
+        _ => Color::Rgb(243, 139, 168),   // red
+    };
+    let right_1_plain_len = right_1_prefix.len() + 8; // "●○○ Easy" is 8 characters wide
+    let padding_1 = " ".repeat((area.width as usize).saturating_sub(left_1.len() + right_1_plain_len));
+
+    let line1 = Line::from(vec![
+        Span::styled(left_1, Style::default().fg(Color::Rgb(108, 112, 134))), // #6c7086
+        Span::raw(padding_1),
+        Span::styled(right_1_prefix, Style::default().fg(Color::Rgb(108, 112, 134))),
+        Span::styled(right_1_val, Style::default().fg(right_1_color)),
+    ]);
+
+    // Row 2: Question X/Y (left) and Type (right)
+    let left_2 = format!("Question {}/{}", session.current_index + 1, session.total_questions());
+    let right_2_prefix = "Type: ";
+    let type_str = match question.challenge_type {
+        ChallengeType::Mcq => "Multiple Choice",
+        ChallengeType::FillBlank => "Fill Blank",
+        ChallengeType::CodeCompletion => "Code Completion",
+        ChallengeType::Output => "Predict Output",
+        ChallengeType::BugSpot => "Bug Spotter",
+        ChallengeType::Ordering => "Ordering",
+    };
+    let right_2_plain_len = right_2_prefix.len() + type_str.len();
+    let padding_2 = " ".repeat((area.width as usize).saturating_sub(left_2.len() + right_2_plain_len));
+
+    let line2 = Line::from(vec![
+        Span::styled(left_2, Style::default().fg(Color::Rgb(108, 112, 134))), // #6c7086
+        Span::raw(padding_2),
+        Span::styled(right_2_prefix, Style::default().fg(Color::Rgb(108, 112, 134))),
+        Span::styled(type_str, Style::default().fg(Color::Rgb(137, 180, 250))), // #89b4fa
+    ]);
+
+    let metadata_widget = Paragraph::new(vec![line1, line2]);
+    f.render_widget(metadata_widget, chunks[0]);
 
     // Question text
     let q_text = Paragraph::new(Line::from(vec![
@@ -46,8 +85,9 @@ pub fn render_question_header(f: &mut Frame, area: Rect, session: &Session) {
     .wrap(Wrap { trim: true });
     f.render_widget(q_text, chunks[2]);
 
-    // Code block (if present)
-    if has_code {
+    // Code block (if present) — skip for Ordering questions since the code IS the answer
+    let is_ordering = question.challenge_type == ChallengeType::Ordering;
+    if has_code && !is_ordering {
         let code_lines_rendered: Vec<Line> = question.code.lines().enumerate().map(|(i, line)| {
             Line::from(vec![
                 Span::styled(format!("  {:>3} │ ", i + 1), Style::default().fg(Color::Rgb(108, 112, 134))),

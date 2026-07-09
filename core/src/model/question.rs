@@ -79,6 +79,10 @@ pub struct AnswerResult {
     pub canonical_answer: String,
     pub explanation: String,
     pub xp_earned: i32,
+    /// For ordering questions: the user's submitted code lines in their order
+    pub ordering_user_lines: Option<Vec<String>>,
+    /// For ordering questions: the correct code lines in proper order
+    pub ordering_correct_lines: Option<Vec<String>>,
 }
 
 /// Wrapper for deserializing a TOML file containing `[[questions]]`.

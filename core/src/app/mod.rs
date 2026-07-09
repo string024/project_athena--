@@ -140,7 +140,9 @@ impl App {
 
                     // Calculate dynamic box size based on question content
                     let question = session.current_question();
-                    let has_code = question.map_or(false, |q| !q.code.is_empty());
+                    let is_ordering = question.map_or(false, |q| q.challenge_type == ChallengeType::Ordering);
+                    // For Ordering questions, code block is hidden (it reveals the answer)
+                    let has_code = question.map_or(false, |q| !q.code.is_empty()) && !is_ordering;
                     let code_lines = question.map_or(0, |q| q.code.lines().count());
                     let code_height: u16 = if has_code { code_lines as u16 + 3 } else { 0 };
 
@@ -154,8 +156,8 @@ impl App {
                         None => 4,
                     };
 
-                    // Box: border(2) + padding(2) + counter(1) + spacer(1) + question(2) + spacer_or_0 + code + divider(1) + widget
-                    let inner_height = 4 + 2 + (if has_code { 1 } else { 0 }) + code_height + 1 + widget_height;
+                    // Box: border(2) + padding(2) + counter(1) + metadata(3) + spacer(1) + question(2) + spacer_or_0 + code + divider(1) + widget
+                    let inner_height = 7 + 2 + (if has_code { 1 } else { 0 }) + code_height + 1 + widget_height;
                     let box_height = inner_height + 4; // +4 for border(2) + padding(2)
                     let box_width = 72u16;
 
@@ -186,13 +188,14 @@ impl App {
                     let inner_area = outer_block.inner(box_area);
                     f.render_widget(outer_block, box_area);
 
-                    // Split inner area: question header + widget
-                    let header_height = 4 + (if has_code { 1 } else { 0 }) + code_height + 1;
+                    // Split inner area: question header + widget + tags
+                    let header_height = 6 + (if has_code { 1 } else { 0 }) + code_height + 1;
                     let inner_chunks = Layout::default()
                         .direction(Direction::Vertical)
                         .constraints([
                             Constraint::Length(header_height), // Question header + code + divider
                             Constraint::Min(0),                // Widget
+                            Constraint::Length(1),             // Tags row at bottom
                         ])
                         .split(inner_area);
 
@@ -223,6 +226,20 @@ impl App {
                         }
                     }
 
+                    // Render Tags at bottom left of the card
+                    if let Some(q) = session.current_question() {
+                        let tags_str = if q.tags.is_empty() {
+                            String::new()
+                        } else {
+                            format!("[{}]", q.tags.join(", "))
+                        };
+                        let tags_line = Line::from(vec![
+                            Span::styled(tags_str, Style::default().fg(Color::Rgb(108, 112, 134))), // #6c7086
+                        ]);
+                        let tags_para = ratatui::widgets::Paragraph::new(tags_line).alignment(Alignment::Left);
+                        f.render_widget(tags_para, inner_chunks[2]);
+                    }
+
                     // Footer
                     if let Some(q) = session.current_question() {
                         let footer_line = if session.used_hint {
@@ -250,9 +267,16 @@ impl App {
                     ratatui::widgets::Block::default().style(Style::default().bg(theme::Theme::bg())),
                     area,
                 );
+                // Ordering reveals need more space for two code blocks + explanation
+                let is_ordering = result.ordering_correct_lines.is_some();
+                let constraints = if is_ordering {
+                    [Constraint::Percentage(5), Constraint::Percentage(90), Constraint::Percentage(5)]
+                } else {
+                    [Constraint::Percentage(20), Constraint::Percentage(60), Constraint::Percentage(20)]
+                };
                 let inner = Layout::default()
                     .direction(Direction::Vertical)
-                    .constraints([Constraint::Percentage(20), Constraint::Percentage(60), Constraint::Percentage(20)])
+                    .constraints(constraints)
                     .margin(2)
                     .split(area);
                 reveal::render_reveal(f, inner[1], result);
@@ -261,7 +285,7 @@ impl App {
                 summary::render_summary(f, f.area(), summary);
             }
             AppScreen::Stats => {
-                stats::render_stats(f, f.area(), &self.profile);
+                stats::render_stats(f, f.area(), &self.profile, &self.bank);
             }
             AppScreen::Settings => {
                 if let Some(state) = &self.settings_state {
