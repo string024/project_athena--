@@ -141,6 +141,8 @@ pub fn challenge_footer(ct: &ChallengeType) -> Line<'static> {
             Span::styled("New line  ", Style::default().fg(dim)),
             Span::styled("[Enter] ", Style::default().fg(lavender)),
             Span::styled("Submit  ", Style::default().fg(dim)),
+            Span::styled("[Ctrl+h] ", Style::default().fg(lavender)),
+            Span::styled("Hint  ", Style::default().fg(dim)),
             Span::styled("[Esc] ", Style::default().fg(lavender)),
             Span::styled("Quit", Style::default().fg(dim)),
         ]),
@@ -151,6 +153,8 @@ pub fn challenge_footer(ct: &ChallengeType) -> Line<'static> {
             Span::styled("Mark  ", Style::default().fg(dim)),
             Span::styled("[Enter] ", Style::default().fg(lavender)),
             Span::styled("Submit  ", Style::default().fg(dim)),
+            Span::styled("[Ctrl+h] ", Style::default().fg(lavender)),
+            Span::styled("Hint  ", Style::default().fg(dim)),
             Span::styled("[Esc] ", Style::default().fg(lavender)),
             Span::styled("Quit", Style::default().fg(dim)),
         ]),
@@ -161,6 +165,8 @@ pub fn challenge_footer(ct: &ChallengeType) -> Line<'static> {
             Span::styled("Move  ", Style::default().fg(dim)),
             Span::styled("[Enter] ", Style::default().fg(lavender)),
             Span::styled("Submit  ", Style::default().fg(dim)),
+            Span::styled("[Ctrl+h] ", Style::default().fg(lavender)),
+            Span::styled("Hint  ", Style::default().fg(dim)),
             Span::styled("[Esc] ", Style::default().fg(lavender)),
             Span::styled("Quit", Style::default().fg(dim)),
         ]),
@@ -172,8 +178,8 @@ pub fn challenge_hints(ct: &ChallengeType) -> &'static str {
     match ct {
         ChallengeType::Mcq => " [a/b/c/d] or [1-4] Select  [Ctrl+h] Hint  [Esc] Quit ",
         ChallengeType::FillBlank | ChallengeType::Output => " Type answer  [Enter] Submit  [Ctrl+h] Hint  [Esc] Quit ",
-        ChallengeType::CodeCompletion => " Type code  [Shift+Enter] New line  [Enter] Submit  [Esc] Quit ",
-        ChallengeType::BugSpot => " [j/k] Navigate  [Space] Mark line  [Enter] Submit  [Esc] Quit ",
-        ChallengeType::Ordering => " [j/k] Navigate  [Shift+↑/↓] Move  [Enter] Submit  [Esc] Quit ",
+        ChallengeType::CodeCompletion => " Type code  [Shift+Enter] New line  [Enter] Submit  [Ctrl+h] Hint  [Esc] Quit ",
+        ChallengeType::BugSpot => " [j/k] Navigate  [Space] Mark line  [Enter] Submit  [Ctrl+h] Hint  [Esc] Quit ",
+        ChallengeType::Ordering => " [j/k] Navigate  [Shift+↑/↓] Move  [Enter] Submit  [Ctrl+h] Hint  [Esc] Quit ",
     }
 }

@@ -10,6 +10,28 @@ use crossterm::event::{KeyCode, KeyEvent};
 pub fn handle_key(app: &mut App, key: KeyEvent) {
     let action = key_to_action(key.code, key.modifiers);
 
+    // --- Global quit confirmation (two-press) ---
+    // Escape always dismisses the confirmation dialog regardless of screen.
+    if action == Action::Escape && app.quit_confirm_pending {
+        app.quit_confirm_pending = false;
+        return;
+    }
+    // First Q press: show the confirmation overlay.
+    // Second Q press (while pending): actually quit.
+    if action == Action::Quit {
+        if app.quit_confirm_pending {
+            app.should_quit = true;
+        } else {
+            app.quit_confirm_pending = true;
+        }
+        return;
+    }
+    // Any other key while overlay is visible: dismiss without quitting.
+    if app.quit_confirm_pending {
+        app.quit_confirm_pending = false;
+        // fall through — still handle the key normally
+    }
+
     match &app.screen {
         AppScreen::Splash => handle_splash_key(app, action),
         AppScreen::MainMenu => handle_menu_key(app, action),

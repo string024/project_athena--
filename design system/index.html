@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Project Athena — Design System</title>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@300;400;500;600;700&family=JetBrains+Mono:ital,wght@0,100..800;1,100..800&family=Space+Grotesk:wght@300;400;500;600;700&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="sidebar">
+    <div class="sidebar-header">
+      <span class="sidebar-icon">🏛️</span>
+      <span class="sidebar-title">ATHENA DS</span>
+    </div>
+    <nav class="sidebar-nav">
+      <a href="#introduction" class="nav-item active">Introduction</a>
+      <a href="#colors" class="nav-item">Color Palette</a>
+      <a href="#typography" class="nav-item">Typography</a>
+      <a href="#spacing" class="nav-item">Spacing Scale</a>
+      <a href="#glyphs" class="nav-item">Glyphs &amp; Icons</a>
+      <a href="#terminal-components" class="nav-item">TUI Widgets</a>
+      <a href="#interactive-playground" class="nav-item">Playground</a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="lang-selector-title">Accent Theme:</div>
+      <div class="lang-selectors">
+        <button class="lang-btn active" data-lang="native" style="--accent: var(--color-primary)">Native</button>
+        <button class="lang-btn" data-lang="rust" style="--accent: var(--color-rust)">Rust</button>
+        <button class="lang-btn" data-lang="python" style="--accent: var(--color-python)">Python</button>
+        <button class="lang-btn" data-lang="javascript" style="--accent: var(--color-js)">JS</button>
+        <button class="lang-btn" data-lang="cpp" style="--accent: var(--color-cpp)">C++</button>
+      </div>
+    </div>
+  </div>
+
+  <main class="content">
+    <!-- Header -->
+    <header class="page-header">
+      <div class="header-pre">🏛️ PROJECT ATHENA</div>
+      <h1 id="decrypt-title" class="header-title">DESIGN SYSTEM</h1>
+      <p class="header-desc">A premium specification and interactive showcase of the terminal-based UI component design, color palettes, and widgets for Project Athena.</p>
+    </header>
+
+    <!-- Introduction Section -->
+    <section id="introduction" class="section">
+      <div class="section-badge">ABOUT</div>
+      <h2 class="section-title">Design Philosophy</h2>
+      <div class="philosophy-grid">
+        <div class="phi-card">
+          <h3>⚡ Cyber-Classical Aesthetic</h3>
+          <p>Blending high-contrast cyber-neons with classical elements (inspired by Greek mythology and architectural symmetry). The UI uses a deep dark slate foundation with electric lavender accents.</p>
+        </div>
+        <div class="phi-card">
+          <h3>🖥️ Terminal Fidelity</h3>
+          <p>Designed around the constraints of a 2D grid-cell layout (Ratatui/Crossterm) while injecting modern details like micro-animations, glowing borders, and smooth layout changes.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Colors Section -->
+    <section id="colors" class="section">
+      <div class="section-badge">PALETTE</div>
+      <h2 class="section-title">Color Palette</h2>
+      <p class="section-desc">The official Catppuccin-inspired native color palette used for standard terminal rendering, UI elements, and language identification.</p>
+
+      <h3 class="subsection-title">Base Theme Colors</h3>
+      <div class="color-grid">
+        <div class="color-card" style="--bg: var(--color-bg)">
+          <div class="color-preview"></div>
+          <div class="color-meta">
+            <span class="color-name">Background</span>
+            <span class="color-hex">#0F0F1A</span>
+            <span class="color-rgb">rgb(15, 15, 26)</span>
+            <span class="color-role">Main canvas background</span>
+          </div>
+        </div>
+        <div class="color-card" style="--bg: var(--color-surface)">
+          <div class="color-preview"></div>
+          <div class="color-meta">
+            <span class="color-name">Surface</span>
+            <span class="color-hex">#1E202C</span>
+            <span class="color-rgb">rgb(30, 32, 44)</span>
+            <span class="color-role">Standard panel & widget containers</span>
+          </div>
+        </div>
+        <div class="color-card" style="--bg: var(--color-surface-bright)">
+          <div class="color-preview"></div>
+          <div class="color-meta">
+            <span class="color-name">Surface Bright</span>
+            <span class="color-hex">#2A2D3E</span>
+            <span class="color-rgb">rgb(42, 45, 62)</span>
+            <span class="color-role">Active or hovered containers</span>
+          </div>
+        </div>
+        <div class="color-card" style="--bg: var(--color-primary)">
+          <div class="color-preview"></div>
+          <div class="color-meta">
+            <span class="color-name">Primary Accent</span>
+            <span class="color-hex">#8A78FF</span>
+            <span class="color-rgb">rgb(138, 120, 255)</span>
+            <span class="color-role">Glows, selections, and primary branding</span>
+          </div>
+        </div>
+        <div class="color-card" style="--bg: var(--color-primary-dim)">
+          <div class="color-preview"></div>
+          <div class="color-meta">
+            <span class="color-name">Primary Dim</span>
+            <span class="color-hex">#5A4EEA</span>
+            <span class="color-rgb">rgb(90, 78, 234)</span>
+            <span class="color-role">Background highlights and dim accents</span>
+          </div>
+        </div>
+        <div class="color-card" style="--bg: var(--color-text)">
+          <div class="color-preview"></div>
+          <div class="color-meta">
+            <span class="color-name">Standard Text</span>
+            <span class="color-hex">#DCDCEB</span>
+            <span class="color-rgb">rgb(220, 220, 235)</span>
+            <span class="color-role">Body copy and code elements</span>
+          </div>
+        </div>
+      </div>
+
+      <h3 class="subsection-title">System Status</h3>
+      <div class="color-grid">
+        <div class="color-card" style="--bg: var(--color-success)">
+          <div class="color-preview"></div>
+          <div class="color-meta">
+            <span class="color-name">Success</span>
+            <span class="color-hex">#50DC8C</span>
+            <span class="color-rgb">rgb(80, 220, 140)</span>
+            <span class="color-role">Correct answers and level completions</span>
+          </div>
+        </div>
+        <div class="color-card" style="--bg: var(--color-error)">
+          <div class="color-preview"></div>
+          <div class="color-meta">
+            <span class="color-name">Error</span>
+            <span class="color-hex">#FF6464</span>
+            <span class="color-rgb">rgb(255, 100, 100)</span>
+            <span class="color-role">Incorrect selections and failure warnings</span>
+          </div>
+        </div>
+        <div class="color-card" style="--bg: var(--color-warning)">
+          <div class="color-preview"></div>
+          <div class="color-meta">
+            <span class="color-name">Warning</span>
+            <span class="color-hex">#FFC850</span>
+            <span class="color-rgb">rgb(255, 200, 80)</span>
+            <span class="color-role">Alert states and hint costs</span>
+          </div>
+        </div>
+        <div class="color-card" style="--bg: var(--color-xp)">
+          <div class="color-preview"></div>
+          <div class="color-meta">
+            <span class="color-name">XP Gold</span>
+            <span class="color-hex">#FFB432</span>
+            <span class="color-rgb">rgb(255, 180, 50)</span>
+            <span class="color-role">XP progress bar, streak labels</span>
+          </div>
+        </div>
+      </div>
+
+      <h3 class="subsection-title">Language Signatures</h3>
+      <div class="color-grid">
+        <div class="color-card" style="--bg: var(--color-rust)">
+          <div class="color-preview"></div>
+          <div class="color-meta">
+            <span class="color-name">Rust</span>
+            <span class="color-hex">#FF7832</span>
+            <span class="color-rgb">rgb(255, 120, 50)</span>
+          </div>
+        </div>
+        <div class="color-card" style="--bg: var(--color-python)">
+          <div class="color-preview"></div>
+          <div class="color-meta">
+            <span class="color-name">Python</span>
+            <span class="color-hex">#64C8C8</span>
+            <span class="color-rgb">rgb(100, 200, 200)</span>
+          </div>
+        </div>
+        <div class="color-card" style="--bg: var(--color-js)">
+          <div class="color-preview"></div>
+          <div class="color-meta">
+            <span class="color-name">JavaScript</span>
+            <span class="color-hex">#FFD83C</span>
+            <span class="color-rgb">rgb(255, 220, 60)</span>
+          </div>
+        </div>
+        <div class="color-card" style="--bg: var(--color-cpp)">
+          <div class="color-preview"></div>
+          <div class="color-meta">
+            <span class="color-name">C++</span>
+            <span class="color-hex">#50B4FF</span>
+            <span class="color-rgb">rgb(80, 180, 255)</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Typography Section -->
+    <section id="typography" class="section">
+      <div class="section-badge">TYPOGRAPHY</div>
+      <h2 class="section-title">Typography</h2>
+      <p class="section-desc">Athena relies on monospaced fonts to keep grid-cell rendering uniform, paired with modern geometric UI labels.</p>
+
+      <div class="typography-preview-card">
+        <div class="font-details">
+          <h3 style="font-family: 'Outfit', sans-serif;">Outfit</h3>
+          <p><strong>Role:</strong> Primary sans-serif — the default UI font for every non-code surface.</p>
+          <ul class="font-usage-list">
+            <li><span class="fu-label">Where</span> Web UI, design system docs, social posts, marketing graphics, in-app overlays</li>
+            <li><span class="fu-label">How</span> Headings (H1–H3), body copy, nav labels, button text, descriptions, badges, captions</li>
+            <li><span class="fu-label">When</span> Any time content is <em>not</em> code — this is the default for all readable prose and UI chrome</li>
+          </ul>
+        </div>
+        <div class="font-specimen" style="font-family: 'Outfit', sans-serif;">
+          <p class="specimen-large" style="font-family: 'Outfit', sans-serif; font-weight: 800; font-size: 2rem; letter-spacing: -1px;">Project Athena</p>
+          <p style="font-family: 'Outfit', sans-serif; font-size: 1rem; color: var(--color-text);">The quick brown fox jumps over the lazy dog — 0123456789</p>
+          <p style="font-family: 'Outfit', sans-serif; font-size: 0.85rem; color: var(--color-text-dim);">Light · Regular · Medium · SemiBold · Bold · ExtraBold — weights 300–800</p>
+        </div>
+      </div>
+
+      <div class="typography-preview-card">
+        <div class="font-details">
+          <h3 style="font-family: 'Space Grotesk', sans-serif;">Space Grotesk</h3>
+          <p><strong>Role:</strong> Secondary sans-serif — fallback and intentional display accent.</p>
+          <ul class="font-usage-list">
+            <li><span class="fu-label">Where</span> System fallback if Outfit fails; intentionally for hero text, social post headlines, brand display moments</li>
+            <li><span class="fu-label">How</span> Large display type (3rem+), splash screen labels, social graphic titles where geometric character is desired</li>
+            <li><span class="fu-label">When</span> High-impact moments requiring a slightly more angular, technical personality — or any offline/no-network context</li>
+          </ul>
+        </div>
+        <div class="font-specimen" style="font-family: 'Space Grotesk', sans-serif;">
+          <p class="specimen-large" style="font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 2rem; letter-spacing: -1px;">DESIGN SYSTEM</p>
+          <p style="font-family: 'Space Grotesk', sans-serif; font-size: 1rem; color: var(--color-text);">Geometric. Technical. Precise — 0123456789</p>
+          <p style="font-family: 'Space Grotesk', sans-serif; font-size: 0.85rem; color: var(--color-text-dim);">Light · Regular · Medium · SemiBold · Bold — weights 300–700</p>
+        </div>
+      </div>
+
+      <div class="typography-preview-card">
+        <div class="font-details">
+          <h3 style="font-family: 'JetBrains Mono', monospace;">JetBrains Mono</h3>
+          <p><strong>Role:</strong> Primary monospace — the exclusive font for all code and terminal rendering.</p>
+          <ul class="font-usage-list">
+            <li><span class="fu-label">Where</span> TUI engine, terminal mockups, code blocks, fill-in-the-blank slots, input prompts, HUD labels, bug spotter lines</li>
+            <li><span class="fu-label">How</span> All <code>font-family: var(--font-mono)</code> elements — question code, answer options, ordering blocks, completion inputs</li>
+            <li><span class="fu-label">When</span> Whenever rendering code in any language (Rust, Python, JS, C++) — also used for numeric HUD values and the terminal title bar</li>
+          </ul>
+        </div>
+        <div class="font-specimen monospaced">
+          <p class="specimen-large">abcdefghijklmnopqrstuvwxyz 1234567890</p>
+          <p class="specimen-code">fn evaluate(question: &Question) -> Result&lt;AnswerResult, String&gt;</p>
+        </div>
+      </div>
+
+      <div class="typography-preview-card">
+        <div class="font-details">
+          <h3 style="font-family: 'Fira Code', monospace;">Fira Code</h3>
+          <p><strong>Role:</strong> Secondary monospace — system fallback and ligature showcase.</p>
+          <ul class="font-usage-list">
+            <li><span class="fu-label">Where</span> Activates automatically if JetBrains Mono fails to load; intentionally used in ligature-heavy design examples</li>
+            <li><span class="fu-label">How</span> Same token <code>var(--font-mono)</code> — browser picks it as second in the font stack; also usable for social post code snippets where ligatures add visual flair</li>
+            <li><span class="fu-label">When</span> Network/offline fallback, or design assets where operators like <code>-&gt;</code> <code>=&gt;</code> <code>!=</code> <code>===</code> should render as ligatures</li>
+          </ul>
+        </div>
+        <div class="font-specimen monospaced ligatures">
+          <p class="specimen-large">&amp;&amp; || -> => != === &lt;= &gt;= ->></p>
+          <p class="specimen-code">const is_active = (state === ActiveState::Running);</p>
+        </div>
+      </div>
+
+      <h3 class="subsection-title">Type Scale</h3>
+      <div class="type-scale-table">
+        <div class="ts-row">
+          <span class="ts-name">Display / H1</span>
+          <span class="ts-spec">3rem · weight 800</span>
+          <span class="ts-preview ts-display">ATHENA</span>
+        </div>
+        <div class="ts-row">
+          <span class="ts-name">Heading / H2</span>
+          <span class="ts-spec">2rem · weight 700</span>
+          <span class="ts-preview ts-h2">Section Title</span>
+        </div>
+        <div class="ts-row">
+          <span class="ts-name">Subheading / H3</span>
+          <span class="ts-spec">1.3rem · weight 600</span>
+          <span class="ts-preview ts-h3">Widget Label</span>
+        </div>
+        <div class="ts-row">
+          <span class="ts-name">Body</span>
+          <span class="ts-spec">1rem · weight 400</span>
+          <span class="ts-preview ts-body">Standard paragraph text and descriptions</span>
+        </div>
+        <div class="ts-row">
+          <span class="ts-name">Small / Secondary</span>
+          <span class="ts-spec">0.875rem · weight 400</span>
+          <span class="ts-preview ts-small">Hint text, metadata, secondary labels</span>
+        </div>
+        <div class="ts-row">
+          <span class="ts-name">Caption / Badge</span>
+          <span class="ts-spec">0.72rem · weight 700</span>
+          <span class="ts-preview ts-caption">STATUS LABEL</span>
+        </div>
+        <div class="ts-row">
+          <span class="ts-name">Code / Mono</span>
+          <span class="ts-spec">0.9rem · JetBrains Mono</span>
+          <span class="ts-preview ts-code">fn main() { println!("Hello"); }</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Terminal Components Section -->
+    <section id="terminal-components" class="section">
+      <div class="section-badge">TERMINAL UI</div>
+      <h2 class="section-title">Terminal Components</h2>
+      <p class="section-desc">Interactive representations of the TUI widgets rendered in Athena's gameplay engine. Tap, select, or interact with them.</p>
+
+      <!-- MCQ Widget -->
+      <div class="component-card">
+        <div class="component-info">
+          <h4>1. Multiple Choice (MCQ) Widget</h4>
+          <p>Stateful list selection with distinct states: Idle, Hovered, Selected, Correct, and Wrong.</p>
+        </div>
+        <div class="component-demo">
+          <div class="terminal-mockup">
+            <div class="terminal-header">
+              <span class="term-dot red"></span>
+              <span class="term-dot yellow"></span>
+              <span class="term-dot green"></span>
+              <span class="term-title">PLAYING - MCQ</span>
+            </div>
+            <div class="terminal-body monospaced">
+              <div class="term-question">Q: Which keyword is used to create an immutable variable in Rust?</div>
+              <ul class="term-options-list">
+                <li class="term-option" data-state="idle"><span class="opt-prefix">[ ]</span> <span class="opt-text">let mut x = 5;</span></li>
+                <li class="term-option active-hover" data-state="hover"><span class="opt-prefix">[▶]</span> <span class="opt-text">const x: i32 = 5;</span> <span class="term-badge">HOVERED</span></li>
+                <li class="term-option selected-active" data-state="selected"><span class="opt-prefix">[●]</span> <span class="opt-text">let x = 5;</span> <span class="term-badge primary">SELECTED</span></li>
+                <li class="term-option success-active" data-state="correct"><span class="opt-prefix">[✓]</span> <span class="opt-text">let x = 5;</span> <span class="term-badge success">CORRECT</span></li>
+                <li class="term-option error-active" data-state="wrong"><span class="opt-prefix">[✗]</span> <span class="opt-text">const mut x = 5;</span> <span class="term-badge error">WRONG</span></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Text Input & Output -->
+      <div class="component-card">
+        <div class="component-info">
+          <h4>2. Output & Text Input Widget</h4>
+          <p>Simulates the text field input with custom blinking cursor used in fill-in-the-blank and output predictors.</p>
+        </div>
+        <div class="component-demo">
+          <div class="terminal-mockup">
+            <div class="terminal-header">
+              <span class="term-dot red"></span>
+              <span class="term-dot yellow"></span>
+              <span class="term-dot green"></span>
+              <span class="term-title">PLAYING - TEXT INPUT</span>
+            </div>
+            <div class="terminal-body monospaced">
+              <div class="term-code-block">
+<pre><code>let nums = vec![1, 2, 3];
+let total: i32 = nums.iter().sum();
+println!("{}", total);</code></pre>
+              </div>
+              <div class="term-question-label">What is the output?</div>
+              <div class="term-input-field">
+                <span class="term-input-prompt">&gt; </span>
+                <span class="term-input-text">6</span><span class="term-cursor">_</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Fill in the Blank Widget -->
+      <div class="component-card">
+        <div class="component-info">
+          <h4>3. Fill in the Blank Widget</h4>
+          <p>Blanks appear <em>inline within</em> the code block. Players type into highlighted slots embedded directly in the source view — distinct from the output predictor.</p>
+        </div>
+        <div class="component-demo">
+          <div class="terminal-mockup">
+            <div class="terminal-header">
+              <span class="term-dot red"></span>
+              <span class="term-dot yellow"></span>
+              <span class="term-dot green"></span>
+              <span class="term-title">PLAYING - FILL BLANK</span>
+            </div>
+            <div class="terminal-body monospaced">
+              <div class="term-question">Fill in the missing keywords:</div>
+              <div class="term-code-block fill-blank-code">
+<pre><code>fn <span class="fill-blank-slot active-slot">main</span>() {
+    <span class="fill-blank-slot">let</span> x: i32 = 42;
+    println!(<span class="fill-blank-slot correct-slot">&quot;{}&quot;</span>, x);
+}</code></pre>
+              </div>
+              <div class="fill-blank-legend">
+                <span class="fbl-item"><span class="fbl-dot active"></span>Active (focused)</span>
+                <span class="fbl-item"><span class="fbl-dot filled"></span>Filled (pending)</span>
+                <span class="fbl-item"><span class="fbl-dot correct"></span>Confirmed correct</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bug Spotter -->
+      <div class="component-card">
+        <div class="component-info">
+          <h4>4. Bug Spotter Widget</h4>
+          <p>Allows selection of code lines to highlight errors. Hovering lines highlights them, and clicking flags them.</p>
+        </div>
+        <div class="component-demo">
+          <div class="terminal-mockup">
+            <div class="terminal-header">
+              <span class="term-dot red"></span>
+              <span class="term-dot yellow"></span>
+              <span class="term-dot green"></span>
+              <span class="term-title">PLAYING - BUG SPOTTER</span>
+            </div>
+            <div class="terminal-body monospaced pad-0">
+              <div class="term-bug-hint">Highlight the line containing the bug and press Enter:</div>
+              <div class="bug-code-lines">
+                <div class="bug-line" data-line="1"><span class="line-num">1</span><span class="line-content">def calculate_discount(price, pct):</span></div>
+                <div class="bug-line bug-hover" data-line="2"><span class="line-num">2</span><span class="line-content">    if pct &lt; 0 or pct &gt; 100:</span><span class="line-tag">HOVER</span></div>
+                <div class="bug-line" data-line="3"><span class="line-num">3</span><span class="line-content">        raise ValueError("Invalid percentage")</span></div>
+                <div class="bug-line bug-flagged" data-line="4"><span class="line-num">4</span><span class="line-content">    discount = price * (pct / 100)</span><span class="line-tag flagged">BUG SPOTTED</span></div>
+                <div class="bug-line" data-line="5"><span class="line-num">5</span><span class="line-content">    return price - discount</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Code Ordering -->
+      <div class="component-card">
+        <div class="component-info">
+          <h4>5. Code Ordering Widget</h4>
+          <p>Drag, select, or reorder blocks of code to form a working implementation.</p>
+        </div>
+        <div class="component-demo">
+          <div class="terminal-mockup">
+            <div class="terminal-header">
+              <span class="term-dot red"></span>
+              <span class="term-dot yellow"></span>
+              <span class="term-dot green"></span>
+              <span class="term-title">PLAYING - ORDERING</span>
+            </div>
+            <div class="terminal-body monospaced">
+              <div class="term-question-label">Reorder these blocks to create a working C++ loop:</div>
+              <div class="ordering-container">
+                <div class="order-item" draggable="true" data-index="2">
+                  <span class="order-handle">☰</span>
+                  <span class="order-code">    std::cout &lt;&lt; i &lt;&lt; std::endl;</span>
+                  <span class="order-pos">2</span>
+                </div>
+                <div class="order-item" draggable="true" data-index="0">
+                  <span class="order-handle">☰</span>
+                  <span class="order-code">for (int i = 0; i &lt; 5; ++i) {</span>
+                  <span class="order-pos">0</span>
+                </div>
+                <div class="order-item" draggable="true" data-index="3">
+                  <span class="order-handle">☰</span>
+                  <span class="order-code">}</span>
+                  <span class="order-pos">3</span>
+                </div>
+                <div class="order-item" draggable="true" data-index="1">
+                  <span class="order-handle">☰</span>
+                  <span class="order-code">    // Loop body</span>
+                  <span class="order-pos">1</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Code Completion Widget -->
+      <div class="component-card">
+        <div class="component-info">
+          <h4>6. Code Completion Widget</h4>
+          <p>A partial function or block is shown. The player writes the missing implementation line(s) in a focused input field below.</p>
+        </div>
+        <div class="component-demo">
+          <div class="terminal-mockup">
+            <div class="terminal-header">
+              <span class="term-dot red"></span>
+              <span class="term-dot yellow"></span>
+              <span class="term-dot green"></span>
+              <span class="term-title">PLAYING - CODE COMPLETION</span>
+            </div>
+            <div class="terminal-body monospaced">
+              <div class="term-question">Complete the missing function body:</div>
+              <div class="term-code-block">
+<pre><code><span class="cc-dim">fn is_even(n: i32) -&gt; bool {</span>
+    <span class="cc-blank-line">// Write your answer below ↓</span>
+<span class="cc-dim">}</span></code></pre>
+              </div>
+              <div class="term-input-field cc-input">
+                <span class="term-input-prompt">&gt; </span>
+                <span class="term-input-text">n % 2 == 0</span><span class="term-cursor">_</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- HUD / Score Panel Widget -->
+      <div class="component-card">
+        <div class="component-info">
+          <h4>7. HUD / Score Panel</h4>
+          <p>The persistent gameplay overlay showing XP earned, active streak, time elapsed, lives remaining, and level progress.</p>
+        </div>
+        <div class="component-demo">
+          <div class="terminal-mockup">
+            <div class="terminal-header">
+              <span class="term-dot red"></span>
+              <span class="term-dot yellow"></span>
+              <span class="term-dot green"></span>
+              <span class="term-title">HUD - GAMEPLAY OVERLAY</span>
+            </div>
+            <div class="terminal-body monospaced">
+              <div class="hud-panel">
+                <div class="hud-row">
+                  <div class="hud-stat">
+                    <span class="hud-label">Score</span>
+                    <span class="hud-value xp-color">1,240</span>
+                  </div>
+                  <div class="hud-stat">
+                    <span class="hud-label">Streak</span>
+                    <span class="hud-value streak-color">🔥 7</span>
+                  </div>
+                  <div class="hud-stat">
+                    <span class="hud-label">Lives</span>
+                    <span class="hud-value">❤️ ❤️ ❤️</span>
+                  </div>
+                  <div class="hud-stat">
+                    <span class="hud-label">Time</span>
+                    <span class="hud-value timer-color">02:47</span>
+                  </div>
+                </div>
+                <div class="hud-xp-section">
+                  <div class="hud-xp-label">XP Progress — Level 8 <span class="hud-xp-next">→ Level 9</span></div>
+                  <div class="hud-xp-bar-outer">
+                    <div class="hud-xp-bar-inner" style="width: 72%"></div>
+                    <span class="hud-xp-pct">72%</span>
+                  </div>
+                </div>
+                <div class="hud-lang-badge">
+                  <span class="lang-chip chip-rust">Rust</span>
+                  <span class="hud-q-count">Question 5 / 12</span>
+                  <span class="hud-difficulty diff-hard">Hard</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Splash/Decryption Screen -->
+      <div class="component-card">
+        <div class="component-info">
+          <h4>8. Decryption Screen (Splash)</h4>
+          <p>The iconic opening sequence. A stream of Greek glyphs decrypting into the project title.</p>
+        </div>
+        <div class="component-demo">
+          <div class="terminal-mockup">
+            <div class="terminal-header">
+              <span class="term-dot red"></span>
+              <span class="term-dot yellow"></span>
+              <span class="term-dot green"></span>
+              <span class="term-title">BOOTING ATHENA</span>
+            </div>
+            <div class="terminal-body monospaced flex-center">
+              <div class="decrypt-demo">
+                <div class="matrix-effect">
+                  ΔΨΩΘΦξζλπσ
+                </div>
+                <div class="decrypt-text" id="decrypt-label">PROJECT ATHENA</div>
+                <div class="term-progress-container">
+                  <div class="term-progress-label">Decrypting Assets: <span id="progress-val">64</span>%</div>
+                  <div class="term-progress-bar-outer">
+                    <div class="term-progress-bar-inner" id="progress-bar" style="width: 64%"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Spacing Scale Section -->
+    <section id="spacing" class="section">
+      <div class="section-badge">LAYOUT</div>
+      <h2 class="section-title">Spacing Scale</h2>
+      <p class="section-desc">A consistent 4px base-unit system. All padding, margin, and gap values in the engine derive from this scale.</p>
+      <div class="spacing-scale">
+        <div class="spacing-item">
+          <div class="spacing-bar" style="width: 4px"></div>
+          <span class="spacing-label"><span class="spacing-px">--space-1</span> · 4px · xs gaps, icon padding</span>
+        </div>
+        <div class="spacing-item">
+          <div class="spacing-bar" style="width: 8px"></div>
+          <span class="spacing-label"><span class="spacing-px">--space-2</span> · 8px · tight element spacing</span>
+        </div>
+        <div class="spacing-item">
+          <div class="spacing-bar" style="width: 12px"></div>
+          <span class="spacing-label"><span class="spacing-px">--space-3</span> · 12px · label-to-input gap</span>
+        </div>
+        <div class="spacing-item">
+          <div class="spacing-bar" style="width: 16px"></div>
+          <span class="spacing-label"><span class="spacing-px">--space-4</span> · 16px · standard padding unit</span>
+        </div>
+        <div class="spacing-item">
+          <div class="spacing-bar" style="width: 24px"></div>
+          <span class="spacing-label"><span class="spacing-px">--space-6</span> · 24px · section internal gaps</span>
+        </div>
+        <div class="spacing-item">
+          <div class="spacing-bar" style="width: 32px"></div>
+          <span class="spacing-label"><span class="spacing-px">--space-8</span> · 32px · card padding, large gaps</span>
+        </div>
+        <div class="spacing-item">
+          <div class="spacing-bar" style="width: 48px"></div>
+          <span class="spacing-label"><span class="spacing-px">--space-12</span> · 48px · section margins</span>
+        </div>
+        <div class="spacing-item">
+          <div class="spacing-bar" style="width: 64px"></div>
+          <span class="spacing-label"><span class="spacing-px">--space-16</span> · 64px · major layout divisions</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Glyph Inventory Section -->
+    <section id="glyphs" class="section">
+      <div class="section-badge">SYMBOLS</div>
+      <h2 class="section-title">Glyphs &amp; Icons</h2>
+      <p class="section-desc">The complete TUI symbol vocabulary used as interactive state indicators. All rendered within the monospaced grid — no external icon font required.</p>
+      <div class="glyph-grid">
+        <div class="glyph-card">
+          <span class="glyph-sym">[ ]</span>
+          <span class="glyph-name">Idle Option</span>
+          <span class="glyph-usage">MCQ default</span>
+        </div>
+        <div class="glyph-card">
+          <span class="glyph-sym">[▶]</span>
+          <span class="glyph-name">Hovered</span>
+          <span class="glyph-usage">Cursor over item</span>
+        </div>
+        <div class="glyph-card">
+          <span class="glyph-sym">[●]</span>
+          <span class="glyph-name">Selected</span>
+          <span class="glyph-usage">User pick, pre-submit</span>
+        </div>
+        <div class="glyph-card">
+          <span class="glyph-sym">[✓]</span>
+          <span class="glyph-name">Correct</span>
+          <span class="glyph-usage">After submission</span>
+        </div>
+        <div class="glyph-card">
+          <span class="glyph-sym">[✗]</span>
+          <span class="glyph-name">Wrong</span>
+          <span class="glyph-usage">After submission</span>
+        </div>
+        <div class="glyph-card">
+          <span class="glyph-sym">☰</span>
+          <span class="glyph-name">Drag Handle</span>
+          <span class="glyph-usage">Ordering widget</span>
+        </div>
+        <div class="glyph-card">
+          <span class="glyph-sym">_</span>
+          <span class="glyph-name">Cursor Block</span>
+          <span class="glyph-usage">Input fields</span>
+        </div>
+        <div class="glyph-card">
+          <span class="glyph-sym">&gt;</span>
+          <span class="glyph-name">Input Prompt</span>
+          <span class="glyph-usage">Text entry lines</span>
+        </div>
+        <div class="glyph-card">
+          <span class="glyph-sym">___</span>
+          <span class="glyph-name">Fill Slot</span>
+          <span class="glyph-usage">Blank in code view</span>
+        </div>
+        <div class="glyph-card">
+          <span class="glyph-sym">ΔΨΩ</span>
+          <span class="glyph-name">Greek Decrypt</span>
+          <span class="glyph-usage">Splash scramble</span>
+        </div>
+        <div class="glyph-card">
+          <span class="glyph-sym">🔥</span>
+          <span class="glyph-name">Streak</span>
+          <span class="glyph-usage">HUD streak counter</span>
+        </div>
+        <div class="glyph-card">
+          <span class="glyph-sym">❤️</span>
+          <span class="glyph-name">Life</span>
+          <span class="glyph-usage">HUD lives display</span>
+        </div>
+        <div class="glyph-card">
+          <span class="glyph-sym">🏛️</span>
+          <span class="glyph-name">Brand Icon</span>
+          <span class="glyph-usage">Project Athena mark</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Playground Section -->
+    <section id="interactive-playground" class="section">
+      <div class="section-badge">INTERACTIVE</div>
+      <h2 class="section-title">Live Playground</h2>
+      <p class="section-desc">Compile and check components dynamically with your current accent color selection.</p>
+      
+      <div class="playground-wrapper">
+        <div class="playground-controls">
+          <button class="play-btn" id="btn-trigger-correct">Check Correct Answer</button>
+          <button class="play-btn" id="btn-trigger-wrong">Check Incorrect Answer</button>
+          <button class="play-btn" id="btn-trigger-reset">Reset States</button>
+        </div>
+        <div class="playground-screen">
+          <div class="terminal-mockup">
+            <div class="terminal-header">
+              <span class="term-dot red"></span>
+              <span class="term-dot yellow"></span>
+              <span class="term-dot green"></span>
+              <span class="term-title">ATHENA ENGINE - LIVE PLAYGROUND</span>
+            </div>
+            <div class="terminal-body monospaced" id="playground-body">
+              <div class="term-question">Q: Predict the output:</div>
+              <div class="term-code-block">
+<pre><code>let x = 10;
+let y = x++;
+println!("{}, {}", x, y);</code></pre>
+              </div>
+              <div class="playground-widget-area">
+                <!-- Dynamic contents rendered by script.js -->
+                <div class="term-options-list">
+                  <div class="term-option play-option" data-idx="0">
+                    <span class="opt-prefix">[ ]</span> <span class="opt-text">10, 10</span>
+                  </div>
+                  <div class="term-option play-option" data-idx="1">
+                    <span class="opt-prefix">[ ]</span> <span class="opt-text">11, 10</span>
+                  </div>
+                  <div class="term-option play-option" data-idx="2">
+                    <span class="opt-prefix">[ ]</span> <span class="opt-text">11, 11</span>
+                  </div>
+                </div>
+              </div>
+              <div class="playground-feedback hidden" id="play-feedback">
+                <hr class="term-sep">
+                <div class="feedback-status"></div>
+                <div class="feedback-desc"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>

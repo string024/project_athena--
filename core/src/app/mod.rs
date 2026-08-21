@@ -37,6 +37,7 @@ pub struct App {
     pub session: Option<Session>,
     pub widget_state: Option<WidgetState>,
     pub should_quit: bool,
+    pub quit_confirm_pending: bool,
     // Splash screen state
     pub splash_progress: f64,
     pub splash_start: Option<Instant>,
@@ -59,6 +60,7 @@ impl App {
             session: None,
             widget_state: None,
             should_quit: false,
+            quit_confirm_pending: false,
             splash_progress: 0.0,
             splash_start: None,
         }
@@ -295,6 +297,81 @@ impl App {
             AppScreen::ResetWarning => {
                 reset::render_reset_warning(f, f.area());
             }
+        }
+
+        // Quit confirmation overlay — rendered on top of any screen
+        if self.quit_confirm_pending {
+            let area = f.area();
+            let lavender = Color::Rgb(180, 190, 254);
+            let warning  = Color::Rgb(243, 139, 168);
+            let dim      = Color::Rgb(108, 112, 134);
+
+            // Step 1: wipe the entire buffer so nothing bleeds through
+            f.render_widget(ratatui::widgets::Clear, area);
+
+            // Step 2: fill with a dark semi-opaque background
+            f.render_widget(
+                ratatui::widgets::Block::default()
+                    .style(Style::default().bg(Color::Rgb(10, 10, 18))),
+                area,
+            );
+
+            // Step 3: center the dialog box
+            let v = Layout::default()
+                .direction(Direction::Vertical)
+                .constraints([
+                    Constraint::Percentage(35),
+                    Constraint::Length(9),
+                    Constraint::Percentage(35),
+                ])
+                .split(area);
+            let h = Layout::default()
+                .direction(Direction::Horizontal)
+                .constraints([
+                    Constraint::Percentage(25),
+                    Constraint::Percentage(50),
+                    Constraint::Percentage(25),
+                ])
+                .split(v[1]);
+
+            let dialog_area = h[1];
+
+            let block = ratatui::widgets::Block::default()
+                .borders(ratatui::widgets::Borders::ALL)
+                .border_type(ratatui::widgets::BorderType::Rounded)
+                .border_style(Style::default().fg(warning))
+                .bg(Color::Rgb(20, 20, 32))
+                .title(ratatui::text::Span::styled(
+                    " 🚪 Quit Project Athena? ",
+                    Style::default().fg(warning).add_modifier(Modifier::BOLD),
+                ))
+                .title_alignment(Alignment::Center);
+
+            let text = vec![
+                Line::from(""),
+                Line::from(vec![
+                    ratatui::text::Span::styled(
+                        "Your progress has been saved.",
+                        Style::default().fg(Color::Rgb(205, 214, 244)),
+                    ),
+                ]),
+                Line::from(""),
+                Line::from(vec![
+                    ratatui::text::Span::raw("Press "),
+                    ratatui::text::Span::styled("[q]", Style::default().fg(warning).add_modifier(Modifier::BOLD)),
+                    ratatui::text::Span::styled(" again to quit", Style::default().fg(dim)),
+                    ratatui::text::Span::raw("   "),
+                    ratatui::text::Span::styled("[Esc]", Style::default().fg(lavender).add_modifier(Modifier::BOLD)),
+                    ratatui::text::Span::styled(" to stay", Style::default().fg(dim)),
+                ]),
+            ];
+
+            let para = ratatui::widgets::Paragraph::new(text)
+                .block(block)
+                .alignment(Alignment::Center)
+                .wrap(ratatui::widgets::Wrap { trim: true });
+
+            f.render_widget(para, dialog_area);
         }
     }
 }
