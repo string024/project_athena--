@@ -2,3 +2,5 @@
 /core/target
 /docs/
 .venv/
+/design system/
+/ui prototype/
