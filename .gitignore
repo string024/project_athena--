@@ -4,3 +4,19 @@
 .venv/
 /design system/
 /ui prototype/
+
+# IDE and OS files
+.vscode/
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+.DS_Store
+
+# Secrets and environment
+.env
+.env.*
+*.pem
+secret.key
